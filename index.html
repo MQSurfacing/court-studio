@@ -116,10 +116,17 @@
   #mq-colouriser .sw[aria-pressed="true"] i { border-color: #fff; box-shadow: 0 0 0 1px #145E9D; }
   #mq-colouriser .note, #mq-colouriser .credit { font-size: 12px; line-height: 1.4; color: rgba(255,255,255,0.74); }
   #mq-colouriser .credit a { color: #fff; }
-  #mq-colouriser .menu { display: flex; flex-direction: column; gap: 6px; }
+  #mq-colouriser .menu { display: flex; flex-direction: column; gap: 4px; }
   #mq-colouriser .menu[hidden] { display: flex; }
   #mq-colouriser #surround-toggle { display: none; }
   #mq-colouriser .menu label { font-size: 14px; display: flex; gap: 8px; align-items: center; min-height: 36px; }
+  #mq-colouriser .surr-block { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; }
+  #mq-colouriser .menu .combo-row button { white-space: nowrap; }
+  #mq-colouriser .surr-block .layout-heading { margin: 0; }
+  #mq-colouriser .menu label.time-row { font-size: 12px; color: rgba(255,255,255,0.82); min-height: 40px; }
+  #mq-colouriser .time-row input[type="range"] { flex: 1; width: 1%; height: 36px; margin: 0; accent-color: #fff; background: transparent; }
+  #mq-colouriser #court-lights.is-locked button { opacity: 0.35; pointer-events: none; }
+  #mq-colouriser .equip-note[hidden] { display: none; }
   #mq-colouriser .share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   #mq-colouriser .share-actions button.primary, #mq-colouriser .sheet a.primary { background: #145E9D; border-color: #145E9D; font-weight: 700; }
   #mq-colouriser #btn-quote { flex: 1 1 100%; }
@@ -169,7 +176,7 @@
     #mq-colouriser .title { font-size: 14px; }
     #mq-colouriser .zones { flex-wrap: wrap; overflow-x: visible; padding-bottom: 4px; }
     #mq-colouriser .zone { flex: 1 1 auto; min-height: 44px; max-width: 100%; }
-    #mq-colouriser .pill, #mq-colouriser .combo-row button, #mq-colouriser .menu button, #mq-colouriser .share-actions button, #mq-colouriser .share-actions a, #mq-colouriser .chk, #mq-colouriser .preset select, #mq-colouriser .size-row input, #mq-colouriser #size-reset { min-height: 44px; }
+    #mq-colouriser .pill, #mq-colouriser .combo-row button, #mq-colouriser .menu button, #mq-colouriser .share-actions button, #mq-colouriser .share-actions a, #mq-colouriser .chk, #mq-colouriser .preset select, #mq-colouriser .size-row input, #mq-colouriser #size-reset, #mq-colouriser .time-row input { min-height: 44px; }
     #mq-colouriser .sw i { height: 48px; }
     #mq-colouriser .sw em { max-height: 2.4em; overflow: hidden; }
     #mq-colouriser .sheet img { max-height: 180px; }
@@ -200,10 +207,10 @@
     <label class="preset">Start from a preset
       <select id="preset">
         <option value="">Choose a preset</option>
-        <option value="tennis">Classic tennis</option>
-        <option value="school">School multi-court</option>
+        <option value="tennis-pb">Tennis + pickleball</option>
+        <option value="school">School multisports court</option>
+        <option value="bb-pb">Basketball + 2x pickleball</option>
         <option value="half">Backyard half-court</option>
-        <option value="greenset">GreenSet tennis</option>
       </select>
     </label>
     <div class="sports" id="sports" role="group" aria-label="Sports"></div>
@@ -253,14 +260,49 @@
     <div class="surround" id="surround">
       <button type="button" id="surround-toggle" aria-expanded="true" aria-controls="surround-menu">Surroundings</button>
       <div class="menu" id="surround-menu">
-        <button type="button" data-surr="none">None</button>
-        <label><input type="checkbox" data-surr="fence"> Perimeter chain-wire fence</label>
-        <label><input type="checkbox" data-surr="low"> Low fence and gates</label>
-        <label><input type="checkbox" data-surr="lights4"> Court lighting, 4 poles</label>
-        <label><input type="checkbox" data-surr="lights6"> Court lighting, 6 poles</label>
-        <label><input type="checkbox" data-surr="benches"> Spectator benches</label>
-        <label><input type="checkbox" data-surr="grass"> Grass surrounds</label>
-        <button type="button" data-surr="school">School</button>
+        <div class="surr-block">
+          <p class="layout-heading">Setting</p>
+          <div class="combo-row" role="group" aria-label="Setting">
+            <button type="button" data-setting="none" class="on" aria-pressed="true">None</button>
+            <button type="button" data-setting="backyard" aria-pressed="false">Private backyard</button>
+            <button type="button" data-setting="school" aria-pressed="false">School</button>
+            <button type="button" data-setting="stadium" aria-pressed="false">Stadium</button>
+          </div>
+        </div>
+        <div class="surr-block">
+          <p class="layout-heading">Fencing</p>
+          <div class="combo-row" role="group" aria-label="Fencing">
+            <button type="button" data-fence="none" class="on" aria-pressed="true">None</button>
+            <button type="button" data-fence="chain" aria-pressed="false">Chain-wire perimeter</button>
+            <button type="button" data-fence="low" aria-pressed="false">Low fence and gates</button>
+          </div>
+        </div>
+        <div class="surr-block">
+          <p class="layout-heading">Lighting</p>
+          <div id="court-lights">
+            <div class="combo-row" role="group" aria-label="Court lighting">
+              <button type="button" data-lights="0" class="on" aria-pressed="true">None</button>
+              <button type="button" data-lights="4" aria-pressed="false">4 poles</button>
+              <button type="button" data-lights="6" aria-pressed="false">6 poles</button>
+            </div>
+            <p class="equip-note" id="light-note">8 m poles, the height used for a four-pole recreational layout in a design to AS 2560.2:2021.</p>
+          </div>
+          <p class="equip-note" id="stadium-light-note" hidden>Stadium lighting comes on automatically at dusk.</p>
+        </div>
+        <div class="surr-block">
+          <p class="layout-heading">Time of day</p>
+          <label class="time-row">Day
+            <input id="time-slider" type="range" min="0" max="10" step="1" value="0" aria-label="Time of day from day to night">
+            Night
+          </label>
+        </div>
+        <div class="surr-block">
+          <p class="layout-heading">Extras</p>
+          <div class="combo-row" role="group" aria-label="Extras">
+            <button type="button" data-extra="benches" aria-pressed="false">Spectator benches</button>
+            <button type="button" data-extra="grass" aria-pressed="false">Grass surrounds</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -287,8 +329,8 @@
         <button type="button" data-css="plexipave" aria-pressed="false">Plexipave</button>
         <button type="button" data-css="cooltop" aria-pressed="false">Cooltop</button>
       </div>
-      <p class="system-note" id="css-blurb"></p>
     </div>
+    <p class="system-note" id="system-blurb">Mapecoat TNS is a multi-layer acrylic coating for sports courts. It is used indoors and outdoors on tennis, pickleball and other multi-sport surfaces. A cushioned system option is also available.</p>
     <p class="helper">Pick an area, then a colour.</p>
     <p class="tip" id="colour-tip">Lighter colours stay cooler underfoot.</p>
     <div id="pickers"></div>
@@ -537,8 +579,16 @@
      Cooltop: https://www.californiasportssurfaces.com/our-brands/cooltop/ */
   var CSS_BLURBS = {
     rebound: "Rebound Ace is a cushioned court system with a shock-absorbing mat underneath. It is made for frequent tennis, netball and basketball play.",
-    plexipave: "Plexipave is a hard acrylic court system. It is used for tennis, netball and other multi-sport courts, from recreation through to competition.",
-    cooltop: "Cooltop is a solar-reflective topcoat for acrylic courts, made so the surface holds less heat. It suits tennis, netball, basketball and school courts."
+    plexipave: "Plexipave is a hard acrylic court system. It is used for tennis, netball and other multi-sport courts, from recreation through to competition. A cushioned system option is also available.",
+    cooltop: "Cooltop is a solar-reflective topcoat for acrylic courts, made so the surface holds less heat. It suits tennis, netball, basketball and school courts. A cushioned system option is also available."
+  };
+  /* Mapei: https://cdnmedia.mapei.com/docs/librariesprovider10/line-technical-documentation-documents/mapecoat-tns-premium-acrylic-systems-en.pdf
+     The studio offers one Mapei system, the Mapecoat TNS colour chart, not separate Professional or Comfort buttons.
+     GreenSet: https://www.greenset.net/tennis/
+     The studio offers one GreenSet colour range, not separate Grand Slam, Tour or Club buttons. */
+  var BRAND_BLURBS = {
+    mapei: "Mapecoat TNS is a multi-layer acrylic coating for sports courts. It is used indoors and outdoors on tennis, pickleball and other multi-sport surfaces. A cushioned system option is also available.",
+    greenset: "GreenSet is an acrylic tennis-court surface suited to clubs, academies and match play. A cushioned option with a liquid-rubber layer is also available."
   };
 
   var BRANDS = { mapei: MAPEI, greenset: GREENSET };
@@ -591,7 +641,8 @@
     half: false,
     slab: null,
     cssSystem: "rebound",
-    surround: { fence: false, low: false, lights: 0, benches: false, grass: false },
+    surround: { fence: false, low: false, lights: 0, benches: false, grass: false, setting: "none" },
+    time: 0,
     linkKitchen: true,
     linkKeys: true,
     linkGoals: true,
@@ -711,7 +762,8 @@
   scene.add(fill);
 
   var UNIT = new THREE.BoxGeometry(1, 1, 1);
-  var CYL = new THREE.CylinderGeometry(1, 1, 1, 14, 1);
+  var CYL = new THREE.CylinderGeometry(1, 1, 1, 12, 1);
+  var SPHERE = new THREE.SphereGeometry(1, 8, 6);
 
   function noiseTexture() {
     var c = document.createElement("canvas");
@@ -844,15 +896,75 @@
   ground.position.y = -0.22;
   ground.receiveShadow = true;
   scene.add(ground);
-  var floorColour = ground.material.color.clone();
+  var groundBase = ground.material.color.clone();
   var surroundGroup = new THREE.Group();
   scene.add(surroundGroup);
   var wireTex = null;
   var postGreen = new THREE.MeshStandardMaterial({ color: srgb("#1a3328"), roughness: 0.7, metalness: 0.05 });
   var postBlack = new THREE.MeshStandardMaterial({ color: srgb("#1c1c1c"), roughness: 0.62, metalness: 0.08 });
   var benchMat = new THREE.MeshStandardMaterial({ color: srgb("#6d5138"), roughness: 0.78 });
-  var lampMat = new THREE.MeshStandardMaterial({ color: srgb("#f4f1e6"), emissive: srgb("#f3e2b0"), emissiveIntensity: 0.85, roughness: 0.4 });
+  var lampMat = new THREE.MeshStandardMaterial({ color: srgb("#cfc8b8"), emissive: srgb("#fff1c4"), emissiveIntensity: 0, roughness: 0.4 });
+  var stadiumLampMat = new THREE.MeshStandardMaterial({ color: srgb("#cfc8b8"), emissive: srgb("#fff6df"), emissiveIntensity: 0, roughness: 0.4 });
   var surroundDummy = new THREE.Object3D();
+  var activeSpots = [];
+
+  function lightPoolTexture() {
+    var c = document.createElement("canvas");
+    c.width = c.height = 256;
+    var g = c.getContext("2d");
+    var grd = g.createRadialGradient(128, 128, 16, 128, 128, 126);
+    grd.addColorStop(0, "rgba(255,248,226,0.92)");
+    grd.addColorStop(0.58, "rgba(255,242,210,0.78)");
+    grd.addColorStop(0.82, "rgba(255,236,196,0.34)");
+    grd.addColorStop(1, "rgba(255,236,196,0)");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+  var poolMat = new THREE.MeshBasicMaterial({
+    map: lightPoolTexture(), transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, opacity: 0, color: 0xfff3d4
+  });
+  var stadiumPoolMat = poolMat.clone();
+  stadiumPoolMat.opacity = 0;
+
+  function matte(hex, rough) {
+    return new THREE.MeshStandardMaterial({ color: srgb(hex), roughness: rough == null ? 0.86 : rough, metalness: 0 });
+  }
+  var matHouse = matte("#e4dfd4", 0.9);
+  var matTrim = matte("#2c3338", 0.7);
+  var matGlass = new THREE.MeshStandardMaterial({ color: srgb("#8eafc4"), roughness: 0.12, metalness: 0.4, emissive: srgb("#d7e6f2"), emissiveIntensity: 0.08 });
+  var matHedge = matte("#2d6840", 0.92);
+  var matShrub = matte("#3d7a49", 0.9);
+  var matBed = matte("#6a5142", 0.95);
+  var matPool = new THREE.MeshStandardMaterial({ color: srgb("#2f90b4"), roughness: 0.16, metalness: 0.06 });
+  var matDeck = matte("#b08968", 0.78);
+  var matWall = matte("#d5d0c6", 0.88);
+  var matBrick = matte("#8d4e3a", 0.9);
+  var matRoof = matte("#5e6d66", 0.75);
+  var matCola = matte("#f3f0e8", 0.72);
+  var matCanopy = matte("#3f7a45", 0.9);
+  var matGum = matte("#7d9460", 0.9);
+  var matTrunk = matte("#8b7355", 0.86);
+  var matStand = matte("#3c4b5b", 0.8);
+  var matSeat = matte("#6d7c8a", 0.72);
+  var matScore = matte("#1c2630", 0.6);
+  var matScoreFace = matte("#e7eef3", 0.55);
+  var matHoardA = matte("#243140", 0.72);
+  var matHoardB = matte("#c5c1b6", 0.76);
+  var matSlide = matte("#2f6fbf", 0.45);
+  var matPlay = matte("#c4553a", 0.6);
+
+  var skyDay = srgb("#b7cbe0");
+  var skyDusk = srgb("#c56a3a");
+  var skyNight = srgb("#10192b");
+  var sunDay = srgb("#fff5e8");
+  var sunDusk = srgb("#ffb068");
+  var sunNight = srgb("#9bb0c8");
+  var hemiDay = srgb("#e7f0f8");
+  var hemiNight = srgb("#1c3148");
 
   function contactTexture() {
     var c = document.createElement("canvas");
@@ -881,7 +993,7 @@
       var child = group.children[0];
       group.remove(child);
       child.traverse(function (o) {
-        if (o.geometry && o.geometry !== UNIT && o.geometry !== CYL) o.geometry.dispose();
+        if (o.geometry && o.geometry !== UNIT && o.geometry !== CYL && o.geometry !== SPHERE) o.geometry.dispose();
         if (o.material && o.material.userData && o.material.userData.temp) o.material.dispose();
       });
     }
@@ -991,21 +1103,214 @@
     });
   }
 
+  function addBox(w, h, d, material, x, y, z, rotY) {
+    var mesh = new THREE.Mesh(UNIT, material);
+    mesh.scale.set(w, h, d);
+    mesh.position.set(x, y, z);
+    if (rotY) mesh.rotation.y = rotY;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    surroundGroup.add(mesh);
+    return mesh;
+  }
+
+  function addCyl(r, h, material, x, y, z) {
+    var mesh = new THREE.Mesh(CYL, material);
+    mesh.scale.set(r, h, r);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    surroundGroup.add(mesh);
+    return mesh;
+  }
+
+  function addBall(r, material, x, y, z, sy) {
+    var mesh = new THREE.Mesh(SPHERE, material);
+    mesh.scale.set(r, sy == null ? r : sy, r);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    surroundGroup.add(mesh);
+    return mesh;
+  }
+
+  function addTree(x, z, trunkH, canopyR, gum) {
+    addCyl(gum ? 0.15 : 0.13, trunkH, matTrunk, x, trunkH / 2, z);
+    var leaf = gum ? matGum : matCanopy;
+    var y = trunkH * (gum ? 0.84 : 0.74);
+    addBall(canopyR, leaf, x, y, z, gum ? canopyR * 0.7 : canopyR * 0.9);
+    if (gum) addBall(canopyR * 0.68, leaf, x + canopyR * 0.4, y + canopyR * 0.28, z + 0.15, canopyR * 0.48);
+  }
+
+  function addSpot(x, y, z, tx, tz, kind) {
+    var spot = new THREE.SpotLight(0xfff4dc, 0, 72, 1.08, 0.92, 1);
+    spot.position.set(x, y, z);
+    spot.target.position.set(tx, 0, tz);
+    spot.castShadow = false;
+    surroundGroup.add(spot);
+    surroundGroup.add(spot.target);
+    activeSpots.push({ light: spot, kind: kind });
+  }
+
+  function addWash(W, L, material) {
+    var mesh = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(4, W * 1.28), Math.max(4, L * 1.28)), material);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = 0.028;
+    mesh.renderOrder = 24;
+    surroundGroup.add(mesh);
+  }
+
   function addLights(W, L, count) {
-    var ox = W / 2 + 0.85;
-    var oz = L / 2 + 0.85;
-    var spots = [[ox, oz], [-ox, oz], [ox, -oz], [-ox, -oz]];
-    if (count === 6) spots.push([ox, 0], [-ox, 0]);
-    var poleMat = postBlack;
-    spots.forEach(function (p) {
-      var pole = new THREE.Mesh(CYL, poleMat);
-      pole.scale.set(0.07, 10, 0.07);
-      pole.position.set(p[0], 5, p[1]);
-      var head = new THREE.Mesh(UNIT, lampMat);
-      head.scale.set(0.7, 0.16, 0.36);
-      head.position.set(p[0], 10.05, p[1]);
-      surroundGroup.add(pole, head);
+    var xOff = W / 2 + 1.15;
+    var inset = Math.max(3.4, L * 0.22);
+    var zs = count === 6 ? [-inset, 0, inset] : [-inset, inset];
+    [-1, 1].forEach(function (side) {
+      zs.forEach(function (z) {
+        var px = side * xOff;
+        var pole = new THREE.Mesh(CYL, postBlack);
+        pole.scale.set(0.075, 8, 0.075);
+        pole.position.set(px, 4, z);
+        pole.castShadow = true;
+        var head = new THREE.Mesh(UNIT, lampMat);
+        head.scale.set(0.95, 0.16, 0.36);
+        head.position.set(px - side * 0.2, 8.02, z);
+        head.rotation.z = side * 0.45;
+        surroundGroup.add(pole, head);
+        addSpot(px - side * 0.2, 7.65, z, px - side * W * 0.55, z * 0.45, "pole");
+      });
     });
+    addWash(W, L, poolMat);
+  }
+
+  function addBackyard(W, L) {
+    var hz = -(L / 2 + 6.4);
+    addBox(13.2, 6.2, 7.0, matHouse, -1.4, 3.1, hz);
+    addBox(14.2, 0.26, 7.8, matTrim, -1.4, 6.32, hz);
+    addBox(7.2, 2.05, 0.1, matGlass, -0.8, 3.65, hz + 3.52);
+    addBox(3.2, 2.2, 0.1, matGlass, -4.7, 1.4, hz + 3.52);
+    addBox(1.1, 2.25, 0.14, matTrim, 2.15, 1.16, hz + 3.56);
+    addBox(6.0, 3.05, 5.2, matHouse, 7.8, 1.52, hz + 0.5);
+    addBox(6.6, 0.2, 5.8, matTrim, 7.8, 3.14, hz + 0.5);
+    addBox(3.8, 1.55, 0.08, matGlass, 7.8, 1.65, hz + 3.12);
+    addBox(W + 16, 0.05, 6.2, matCanopy, 0, 0.03, -(L / 2 + 3.4));
+    addBox(10.6, 0.1, 1.15, matBed, -1.2, 0.08, hz + 4.35);
+    addBox(9.8, 0.72, 0.62, matHedge, -1.2, 0.42, hz + 4.35);
+    addBall(0.42, matShrub, -5.4, 0.42, hz + 5.2);
+    addBall(0.36, matShrub, 3.2, 0.36, hz + 5.3);
+    var px = W / 2 + 5.4;
+    addBox(7.2, 0.14, 11.6, matDeck, px, 0.08, 1.1);
+    addBox(4.4, 0.18, 8.0, matPool, px, 0.18, 1.2);
+    addBox(0.5, 1.1, 10.4, matHedge, px + 3.4, 0.58, 1.1);
+    addBox(0.26, 1.85, L + 16, matWall, -(W / 2 + 7.4), 0.92, -1);
+    addBox(W + 16, 1.85, 0.26, matWall, 1.2, 0.92, L / 2 + 6.6);
+    addTree(-(W / 2 + 3.6), 5.5, 4.6, 1.7, false);
+    addTree(W / 2 + 2.8, 8.2, 3.8, 1.4, false);
+    addTree(4.2, hz + 5.6, 4.8, 1.75, false);
+  }
+
+  function addSchool(W, L) {
+    var hz = -(L / 2 + 6.2);
+    addBox(18.5, 3.6, 8.0, matBrick, -1.5, 1.8, hz);
+    addBox(19.6, 0.36, 9.0, matRoof, -1.5, 3.78, hz - 0.15);
+    addBox(13.2, 1.1, 0.08, matGlass, -1.5, 2.1, hz + 4.02);
+    addBox(8.2, 3.4, 7.2, matBrick, W / 2 + 8.2, 1.7, 0.4);
+    addBox(8.8, 0.32, 8.0, matRoof, W / 2 + 8.2, 3.56, 0.4);
+    addBox(5.6, 1.0, 0.08, matGlass, W / 2 + 4.2, 2.0, 0.4);
+    var colaX = -(W / 2 + 3.5);
+    var colaLen = Math.min(16, Math.max(8, L * 0.46));
+    addBox(3.4, 0.16, colaLen, matCola, colaX, 2.82, 0.6);
+    [-0.35, -0.12, 0.12, 0.35].forEach(function (t) {
+      var z = t * colaLen;
+      addCyl(0.09, 2.7, matTrim, colaX - 1.35, 1.35, z);
+      addCyl(0.09, 2.7, matTrim, colaX + 1.35, 1.35, z);
+    });
+    var playX = -(W / 2 + 3.6);
+    var playZ = -10.5;
+    addBox(1.8, 0.1, 1.5, matDeck, playX, 0.58, playZ);
+    addCyl(0.07, 1.25, matPlay, playX - 0.55, 0.65, playZ - 0.4);
+    addCyl(0.07, 1.25, matPlay, playX + 0.55, 0.65, playZ - 0.4);
+    addBox(1.45, 0.07, 0.07, matPlay, playX, 1.25, playZ - 0.4);
+    var slide = addBox(0.55, 0.07, 1.6, matSlide, playX, 0.42, playZ + 1.15);
+    slide.rotation.x = -0.4;
+    addCyl(0.06, 2.05, matTrim, playX - 2.3, 1.02, playZ + 0.2);
+    addCyl(0.06, 2.05, matTrim, playX - 3.8, 1.02, playZ + 0.2);
+    addBox(1.7, 0.07, 0.07, matTrim, playX - 3.05, 2.02, playZ + 0.2);
+    addCyl(0.07, 0.9, postWhite, W / 2 + 2.3, 0.45, -6);
+    addCyl(0.11, 0.1, postDark, W / 2 + 2.3, 0.92, -6);
+    addBox(0.38, 0.07, 1.5, benchMat, colaX, 0.44, colaLen * 0.42);
+    addTree(-(W / 2 + 6.4), -11, 6.2, 1.7, true);
+    addTree(W / 2 + 3.3, 7.4, 5.4, 1.55, true);
+    addTree(-(W / 2 + 5.5), 9, 4.8, 1.35, true);
+    addFence(W, L, 14, 2.05, 2.6, postGreen, true, false);
+  }
+
+  function addTiers(x, z, lenX, lenZ, tiers, base) {
+    var along = lenZ >= lenX;
+    for (var i = 0; i < tiers; i++) {
+      var rise = base + i * 0.46;
+      var shift = i * 0.7;
+      if (along) {
+        var dir = x >= 0 ? 1 : -1;
+        addBox(1.02, 0.4, lenZ, i % 2 ? matSeat : matStand, x + dir * shift, rise, z);
+      } else {
+        var dirz = z >= 0 ? 1 : -1;
+        addBox(lenX, 0.4, 1.02, i % 2 ? matSeat : matStand, x, rise, z + dirz * shift);
+      }
+    }
+  }
+
+  function addFloodBank(x, z, alongZ, length, y) {
+    var n = Math.max(3, Math.round(length / 2.6));
+    for (var i = 0; i < n; i++) {
+      var t = (i + 0.5) / n - 0.5;
+      var px = alongZ ? x : x + t * length;
+      var pz = alongZ ? z + t * length : z;
+      var head = new THREE.Mesh(UNIT, stadiumLampMat);
+      head.scale.set(alongZ ? 0.26 : 0.62, 0.12, alongZ ? 0.62 : 0.26);
+      head.position.set(px, y, pz);
+      head.rotation.z = px > 0 ? 0.55 : -0.55;
+      if (!alongZ) head.rotation.x = pz > 0 ? -0.4 : 0.4;
+      surroundGroup.add(head);
+    }
+    for (var s = 0; s < 2; s++) {
+      var u = (s + 0.5) / 2 - 0.5;
+      var sx = alongZ ? x : x + u * length * 0.66;
+      var sz = alongZ ? z + u * length * 0.66 : z;
+      addSpot(sx, y - 0.05, sz, sx * 0.2, alongZ ? sz * 0.4 : 0, "stadium");
+    }
+  }
+
+  function addStadium(W, L) {
+    var side = W / 2 + 1.9;
+    var far = -(L / 2 + 1.9);
+    addTiers(-side, 0, 1, L + 0.4, 4, 0.42);
+    addTiers(side, 0, 1, L * 0.62, 2, 0.38);
+    addTiers(0, far, W + 1.4, 1, 4, 0.42);
+    addBox(0.5, 0.14, L + 2.4, matTrim, -(side + 2.45), 2.5, 0);
+    addBox(W + 3.2, 0.14, 0.5, matTrim, 0, 2.5, far - 2.45);
+    addFloodBank(-(side + 2.1), 0, true, L * 0.78, 2.35);
+    addFloodBank(0, far - 2.1, false, W * 0.66, 2.35);
+    addBox(0.16, 0.1, L * 0.5, matTrim, side + 1.25, 1.72, 0);
+    addFloodBank(side + 1.05, 0, true, L * 0.46, 1.58);
+    var ux = W / 2 + 1.15;
+    addCyl(0.065, 2.1, postDark, ux, 1.05, 0);
+    addBox(0.52, 0.07, 0.4, matDeck, ux, 2.02, 0);
+    addBox(0.68, 0.05, 0.52, matCola, ux, 2.5, 0);
+    addCyl(0.03, 0.5, postDark, ux - 0.2, 2.25, 0);
+    addCyl(0.03, 0.5, postDark, ux + 0.2, 2.25, 0);
+    [-1, 1].forEach(function (sign) {
+      addBox(1.35, 0.07, 0.38, benchMat, -W / 2 + 1.05, 0.4, sign * (L * 0.32));
+    });
+    var boardZ = far - 3.5;
+    addBox(6.2, 2.5, 0.26, matScore, 0, 4.15, boardZ);
+    addBox(5.3, 1.6, 0.06, matScoreFace, 0, 4.2, boardZ + 0.16);
+    addBox(1.45, 0.62, 0.05, matStand, -1.35, 4.25, boardZ + 0.2);
+    addBox(1.45, 0.62, 0.05, matStand, 1.35, 4.25, boardZ + 0.2);
+    var hw = W / 2 + 0.65;
+    var hl = L / 2 + 0.65;
+    addBox(0.1, 0.9, L * 0.92, matHoardA, -hw, 0.48, 0);
+    addBox(0.1, 0.9, L * 0.92, matHoardB, hw, 0.48, 0);
+    addBox(W * 0.92, 0.9, 0.1, matHoardA, 0, 0.48, -hl);
+    addBox(W * 0.92, 0.9, 0.1, matHoardB, 0, 0.48, hl);
+    addWash(W, L, stadiumPoolMat);
   }
 
   function addBenches(W, L) {
@@ -1027,15 +1332,63 @@
     }
   }
 
+  function lerp3(a, b, c, t, out) {
+    if (t < 0.5) return out.copy(a).lerp(b, t / 0.5);
+    return out.copy(b).lerp(c, (t - 0.5) / 0.5);
+  }
+
+  function poleGlow() {
+    if (state.surround.setting === "stadium" || !state.surround.lights) return 0;
+    return 0.16 + state.time * 0.84;
+  }
+
+  function stadiumGlow() {
+    if (state.surround.setting !== "stadium") return 0;
+    if (state.time <= 0.28) return 0.03;
+    return Math.min(1, 0.03 + (state.time - 0.28) / 0.62);
+  }
+
+  function applyTime() {
+    var t = Math.max(0, Math.min(1, state.time || 0));
+    lerp3(skyDay, skyDusk, skyNight, t, sky);
+    renderer.setClearColor(sky, 1);
+    scene.fog.color.copy(sky);
+    scene.fog.near = 78 - t * 16;
+    scene.fog.far = 190 - t * 30;
+    hemi.color.copy(hemiDay).lerp(hemiNight, t);
+    hemi.intensity = 0.42 - t * 0.34;
+    lerp3(sunDay, sunDusk, sunNight, t, sun.color);
+    sun.intensity = t < 0.5 ? 0.85 - t * 0.7 : Math.max(0.04, 0.5 - (t - 0.5) * 0.9);
+    sun.position.set(18, 32 - t * 20, 14);
+    fill.intensity = Math.max(0.03, 0.16 - t * 0.12);
+    ground.material.color.copy(groundBase).multiplyScalar(Math.max(0.22, 1 - t * 0.72));
+    var poles = poleGlow();
+    var stad = stadiumGlow();
+    lampMat.emissiveIntensity = poles * 1.85;
+    stadiumLampMat.emissiveIntensity = stad * 2.2;
+    poolMat.opacity = poles * 0.16;
+    stadiumPoolMat.opacity = stad * 0.26;
+    matGlass.emissiveIntensity = 0.08 + t * 0.38;
+    activeSpots.forEach(function (item) {
+      var amount = item.kind === "stadium" ? stad : poles;
+      item.light.intensity = amount * (item.kind === "stadium" ? 1.85 : 1.4);
+    });
+  }
+
   function buildSurround(size) {
     empty(surroundGroup);
+    activeSpots.length = 0;
     var s = state.surround;
-    ground.material.color.copy(s.grass ? srgb("#3e7a46") : floorColour);
-    if (!s.fence && !s.low && !s.lights && !s.benches) return;
+    var green = s.grass || s.setting === "backyard" || s.setting === "school";
+    groundBase.copy(srgb(green ? "#3f7a48" : s.setting === "stadium" ? "#6a756c" : "#b7b2a8"));
     if (s.fence) addFence(size.W, size.L, -0.06, 3.6, 2.5, postGreen, true, false);
-    if (s.low) addFence(size.W, size.L, s.fence ? -0.36 : -0.05, 1.15, 1.9, postBlack, false, true);
-    if (s.lights) addLights(size.W, size.L, s.lights);
+    else if (s.low) addFence(size.W, size.L, -0.05, 1.15, 1.9, postBlack, false, true);
+    if (s.setting === "backyard") addBackyard(size.W, size.L);
+    else if (s.setting === "school") addSchool(size.W, size.L);
+    else if (s.setting === "stadium") addStadium(size.W, size.L);
+    if (s.setting !== "stadium" && s.lights) addLights(size.W, size.L, s.lights);
     if (s.benches) addBenches(size.W, size.L);
+    applyTime();
   }
 
   function tweenTo(mat, hex) {
@@ -2257,9 +2610,12 @@
   function hex6(hex) {
     return String(hex || "888888").replace("#", "").slice(0, 6).toUpperCase();
   }
+  var SETTING_NAMES = ["none", "backyard", "school", "stadium"];
   function surroundBits() {
     var s = state.surround;
-    return (s.fence ? 1 : 0) + (s.low ? 2 : 0) + (s.lights === 4 ? 4 : 0) + (s.lights === 6 ? 8 : 0) + (s.benches ? 16 : 0) + (s.grass ? 32 : 0);
+    var setting = SETTING_NAMES.indexOf(s.setting);
+    if (setting < 0) setting = 0;
+    return (s.fence ? 1 : 0) + (s.low ? 2 : 0) + (s.lights === 4 ? 4 : 0) + (s.lights === 6 ? 8 : 0) + (s.benches ? 16 : 0) + (s.grass ? 32 : 0) + (setting << 6);
   }
   function cameraPack() {
     var p = camera.position;
@@ -2274,13 +2630,15 @@
     var equip = SPORT_IDS.map(function (id) { return state.equip[id] ? "1" : "0"; }).join("");
     var colours = hex6(c.inner) + hex6(c.outer) + SPORT_IDS.map(function (id) { return hex6(c.lines[id]); }).join("") + hex6(c.kitchen) + hex6(c.keys) + hex6(c.goals);
     var links = (state.linkKitchen ? "1" : "0") + (state.linkKeys ? "1" : "0") + (state.linkGoals ? "1" : "0");
-    var version = (state.half || state.slab) ? "2" : "1";
+    var timeStep = Math.max(0, Math.min(10, Math.round((state.time || 0) * 10)));
+    var version = timeStep ? "3" : (state.half || state.slab) ? "2" : "1";
     var parts = [version, brandCode(), sports, equip, state.pbLayout === "two" ? "2" : "1", state.towerMode === "netball" ? "n" : "b", colours, links, String(surroundBits()), cameraPack()];
-    if (version === "2") {
+    if (version === "2" || version === "3") {
       parts.push(state.half ? "h" : "f");
       parts.push(state.slab ? String(Math.round(state.slab.L * 100)) : "0");
       parts.push(state.slab ? String(Math.round(state.slab.W * 100)) : "0");
     }
+    if (version === "3") parts.push(String(timeStep));
     return parts.join(".");
   }
   function shareLink() {
@@ -2301,7 +2659,7 @@
     }
     text = text.split(/[\s&#]/)[0];
     try { text = decodeURIComponent(text); } catch (err) {}
-    return /^[12]\.(?:m|g|cr|cp|ct)\./.test(text) ? text : "";
+    return /^[123]\.(?:m|g|cr|cp|ct)\./.test(text) ? text : "";
   }
   function readDesignToken() {
     try {
@@ -2310,7 +2668,7 @@
     } catch (err) {}
     var hash = location.hash || "";
     if (hash.indexOf("design=") >= 0) return decodeURIComponent(hash.split("design=")[1].split("&")[0]);
-    if (/^#[12]\.(?:m|g|cr|cp|ct)\./.test(hash)) return hash.slice(1);
+    if (/^#[123]\.(?:m|g|cr|cp|ct)\./.test(hash)) return hash.slice(1);
     return "";
   }
   function setMatNow(mat, hex) {
@@ -2333,14 +2691,7 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    document.querySelectorAll("#surround-menu input").forEach(function (input) {
-      var key = input.getAttribute("data-surr");
-      if (key === "lights4") input.checked = state.surround.lights === 4;
-      else if (key === "lights6") input.checked = state.surround.lights === 6;
-      else input.checked = !!state.surround[key];
-    });
-    var n = [state.surround.fence, state.surround.low, state.surround.lights, state.surround.benches, state.surround.grass].filter(Boolean).length;
-    document.getElementById("surround-toggle").textContent = n ? "Surroundings · " + n : "Surroundings";
+    syncSurround();
     updateCssUi();
   }
   function updateCssUi() {
@@ -2352,12 +2703,53 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    var blurb = document.getElementById("css-blurb");
-    if (blurb) blurb.textContent = CSS_BLURBS[state.cssSystem] || CSS_BLURBS.rebound;
+    var blurb = document.getElementById("system-blurb");
+    if (!blurb) return;
+    if (state.brand === "css") blurb.textContent = CSS_BLURBS[state.cssSystem] || CSS_BLURBS.rebound;
+    else blurb.textContent = BRAND_BLURBS[state.brand] || BRAND_BLURBS.mapei;
+  }
+  function syncSurround() {
+    var s = state.surround;
+    if (!s.setting) s.setting = "none";
+    var stadium = s.setting === "stadium";
+    document.querySelectorAll("[data-setting]").forEach(function (b) {
+      var on = b.getAttribute("data-setting") === s.setting;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var fence = s.fence ? "chain" : s.low ? "low" : "none";
+    document.querySelectorAll("[data-fence]").forEach(function (b) {
+      var on = b.getAttribute("data-fence") === fence;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll("[data-lights]").forEach(function (b) {
+      var on = !stadium && String(s.lights) === b.getAttribute("data-lights");
+      b.classList.toggle("on", on);
+      b.disabled = stadium;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var lights = document.getElementById("court-lights");
+    if (lights) lights.classList.toggle("is-locked", stadium);
+    var poleNote = document.getElementById("light-note");
+    var stadNote = document.getElementById("stadium-light-note");
+    if (poleNote) poleNote.hidden = stadium;
+    if (stadNote) stadNote.hidden = !stadium;
+    document.querySelectorAll("[data-extra]").forEach(function (b) {
+      var key = b.getAttribute("data-extra");
+      var on = !!s[key];
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var slider = document.getElementById("time-slider");
+    if (slider && document.activeElement !== slider) slider.value = String(Math.round((state.time || 0) * 10));
+    var n = (s.setting !== "none" ? 1 : 0) + (s.fence || s.low ? 1 : 0) + (!stadium && s.lights ? 1 : 0) + (s.benches ? 1 : 0) + (s.grass ? 1 : 0);
+    var toggle = document.getElementById("surround-toggle");
+    if (toggle) toggle.textContent = n ? "Surroundings · " + n : "Surroundings";
   }
   function applyDesign(token) {
     var parts = String(token || "").split(".");
-    if (parts.length < 11 || (parts[0] !== "1" && parts[0] !== "2")) return false;
+    if (parts.length < 11 || (parts[0] !== "1" && parts[0] !== "2" && parts[0] !== "3")) return false;
     if (parts[6].length !== 54 || !/^[0-9A-F]+$/i.test(parts[6])) return false;
     if (parts[1] === "g") state.brand = "greenset";
     else if (parts[1] === "cp" || parts[1] === "ct" || parts[1] === "cr") {
@@ -2383,13 +2775,17 @@
     state.linkGoals = parts[7].charAt(2) !== "0";
     var bits = parseInt(parts[8], 10) || 0;
     state.surround.fence = !!(bits & 1);
-    state.surround.low = !!(bits & 2);
+    state.surround.low = !!(bits & 2) && !state.surround.fence;
     state.surround.lights = (bits & 8) ? 6 : (bits & 4) ? 4 : 0;
     state.surround.benches = !!(bits & 16);
     state.surround.grass = !!(bits & 32);
-    state.half = parts[0] === "2" && parts[12] === "h";
-    var lenCm = parts[0] === "2" ? Number(parts[13]) : 0;
-    var widCm = parts[0] === "2" ? Number(parts[14]) : 0;
+    state.surround.setting = SETTING_NAMES[(bits >> 6) & 3] || "none";
+    var extended = parts[0] === "2" || parts[0] === "3";
+    state.half = extended && parts[12] === "h";
+    var lenCm = extended ? Number(parts[13]) : 0;
+    var widCm = extended ? Number(parts[14]) : 0;
+    var timeStep = parts[0] === "3" ? parseInt(parts[15], 10) : 0;
+    state.time = isFinite(timeStep) ? Math.max(0, Math.min(1, timeStep / 10)) : 0;
     state.slab = (lenCm >= 400 && widCm >= 400 && lenCm <= 6000 && widCm <= 6000) ? { L: lenCm / 100, W: widCm / 100 } : null;
     setMatNow(innerMat, state.colours.inner);
     setMatNow(outerMat, state.colours.outer);
@@ -2477,31 +2873,32 @@
   }
 
   var PRESETS = {
-    tennis: {
+    "tennis-pb": {
       brand: "mapei", half: false, towerMode: "basketball", pbLayout: "one",
-      sports: { tennis: true, basketball: false, netball: false, pickleball: false },
-      inner: "Sydney Blue", outer: "Apple Green", lines: { tennis: "White" },
-      surround: { fence: false, low: false, lights: 0, benches: false, grass: false }
+      sports: { tennis: true, basketball: false, netball: false, pickleball: true },
+      inner: "Sydney Blue", outer: "Apple Green",
+      lines: { tennis: "White", pickleball: "Yellow" },
+      surround: { fence: false, low: false, lights: 0, benches: false, grass: false, setting: "none" }
+    },
+    "bb-pb": {
+      brand: "mapei", half: false, towerMode: "basketball", pbLayout: "two",
+      sports: { tennis: false, basketball: true, netball: false, pickleball: true },
+      inner: "Sydney Blue", outer: "Dark Green",
+      lines: { basketball: "Yellow", pickleball: "White" },
+      surround: { fence: false, low: false, lights: 0, benches: false, grass: false, setting: "none" }
     },
     school: {
       brand: "mapei", half: false, towerMode: "basketball", pbLayout: "one",
       sports: { tennis: false, basketball: true, netball: true, pickleball: false },
       inner: "Sydney Blue", outer: "Dark Green", lines: { basketball: "Yellow", netball: "White" },
-      keys: "Night Blue", goals: "Sea Green", linkKeys: false, linkGoals: false,
-      surround: { fence: true, low: false, lights: 0, benches: true, grass: true }
+      surround: { fence: true, low: false, lights: 0, benches: true, grass: true, setting: "school" }
     },
     half: {
       brand: "mapei", half: true, towerMode: "basketball", pbLayout: "one",
       sports: { tennis: false, basketball: true, netball: false, pickleball: false },
       inner: "Sea Blue", outer: "Light Blue", lines: { basketball: "White" },
-      surround: { fence: false, low: false, lights: 0, benches: false, grass: true }
+      surround: { fence: false, low: false, lights: 0, benches: false, grass: true, setting: "backyard" }
     },
-    greenset: {
-      brand: "greenset", half: false, towerMode: "basketball", pbLayout: "one",
-      sports: { tennis: true, basketball: false, netball: false, pickleball: false },
-      inner: "Velocity Blue (Australian Open)", outer: "True Blue (Australian Open)", lines: { tennis: "White" },
-      surround: { fence: false, low: false, lights: 0, benches: false, grass: false }
-    }
   };
 
   function applyPreset(id) {
@@ -2528,12 +2925,14 @@
     Object.keys(preset.lines).forEach(function (sport) {
       state.colours.lines[sport] = lineHex(preset.brand, preset.lines[sport]);
     });
+    state.time = 0;
     state.surround = {
       fence: !!preset.surround.fence,
-      low: !!preset.surround.low,
+      low: !!preset.surround.low && !preset.surround.fence,
       lights: preset.surround.lights || 0,
       benches: !!preset.surround.benches,
-      grass: !!preset.surround.grass
+      grass: !!preset.surround.grass,
+      setting: preset.surround.setting || "none"
     };
     setMatNow(innerMat, state.colours.inner);
     setMatNow(outerMat, state.colours.outer);
@@ -2687,33 +3086,34 @@
     menu.hidden = !menu.hidden;
     this.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
   });
-  document.getElementById("surround-menu").addEventListener("change", function (event) {
-    var input = event.target;
-    if (!input || input.type !== "checkbox") return;
-    var key = input.getAttribute("data-surr");
-    if (key === "lights4" || key === "lights6") {
-      state.surround.lights = input.checked ? (key === "lights6" ? 6 : 4) : 0;
-    } else state.surround[key] = input.checked;
+  document.getElementById("surround-menu").addEventListener("click", function (event) {
+    var btn = event.target.closest("button");
+    if (!btn || btn.disabled) return;
+    var setting = btn.getAttribute("data-setting");
+    var fence = btn.getAttribute("data-fence");
+    var lights = btn.getAttribute("data-lights");
+    var extra = btn.getAttribute("data-extra");
+    if (setting) state.surround.setting = setting;
+    else if (fence) {
+      state.surround.fence = fence === "chain";
+      state.surround.low = fence === "low";
+    } else if (lights !== null) {
+      if (state.surround.setting === "stadium") return;
+      state.surround.lights = Number(lights) || 0;
+    } else if (extra) state.surround[extra] = !state.surround[extra];
+    else return;
     syncModeButtons();
     layout();
   });
-  document.getElementById("surround-menu").addEventListener("click", function (event) {
-    var btn = event.target.closest("button");
-    if (!btn) return;
-    var key = btn.getAttribute("data-surr");
-    if (key === "none") state.surround = { fence: false, low: false, lights: 0, benches: false, grass: false };
-    else if (key === "school") {
-      state.surround.fence = true;
-      state.surround.grass = true;
-      state.surround.benches = true;
-    } else return;
-    syncModeButtons();
-    layout();
+  document.getElementById("time-slider").addEventListener("input", function () {
+    state.time = Math.max(0, Math.min(1, Number(this.value) / 10));
+    applyTime();
   });
 
   renderSports();
   renderEquip();
   renderPickers();
+  updateCssUi();
   chooseTip();
   resize();
   var openedFromLink = applyDesign(readDesignToken());
