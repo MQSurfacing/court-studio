@@ -101,12 +101,13 @@
   #mq-colouriser .equip-chip.on { border-color: #fff; color: #fff; }
   #mq-colouriser .layout-heading { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #d6e6f5; font-weight: 650; }
   #mq-colouriser .chk { font-size: 14px; display: flex; gap: 8px; align-items: center; min-height: 36px; }
-  #mq-colouriser .equip-note { margin: 4px 0 0; font-size: 12px; color: rgba(255,255,255,0.72); }
+  #mq-colouriser .equip-note, #mq-colouriser .system-note { margin: 4px 0 0; font-size: 12px; line-height: 1.35; color: rgba(255,255,255,0.72); }
   #mq-colouriser .combo { margin-top: 8px; }
   #mq-colouriser .combo[hidden] { display: none; }
   #mq-colouriser .combo-row { display: flex; gap: 6px; flex-wrap: wrap; }
   #mq-colouriser h3 { margin: 10px 0 6px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #d6e6f5; }
   #mq-colouriser .zones { display: flex; flex-wrap: wrap; gap: 6px; }
+  #mq-colouriser .zone { white-space: normal; text-align: left; height: auto; }
   #mq-colouriser .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   #mq-colouriser .sw { border: 0; background: transparent; padding: 0; text-align: left; color: #fff; min-width: 0; }
   #mq-colouriser .sw i { display: block; height: 36px; border-radius: 8px; border: 2px solid transparent; }
@@ -166,8 +167,8 @@
     #mq-colouriser .brand button { padding: 4px 8px; font-size: 12px; white-space: nowrap; flex: 0 0 auto; }
     #mq-colouriser .brand button img { height: 18px; }
     #mq-colouriser .title { font-size: 14px; }
-    #mq-colouriser .zones { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
-    #mq-colouriser .zone { flex: 0 0 auto; min-height: 44px; }
+    #mq-colouriser .zones { flex-wrap: wrap; overflow-x: visible; padding-bottom: 4px; }
+    #mq-colouriser .zone { flex: 1 1 auto; min-height: 44px; max-width: 100%; }
     #mq-colouriser .pill, #mq-colouriser .combo-row button, #mq-colouriser .menu button, #mq-colouriser .share-actions button, #mq-colouriser .share-actions a, #mq-colouriser .chk, #mq-colouriser .preset select, #mq-colouriser .size-row input, #mq-colouriser #size-reset { min-height: 44px; }
     #mq-colouriser .sw i { height: 48px; }
     #mq-colouriser .sw em { max-height: 2.4em; overflow: hidden; }
@@ -207,19 +208,20 @@
     </label>
     <div class="sports" id="sports" role="group" aria-label="Sports"></div>
     <div class="equip" id="equip"></div>
+    <div class="combo" id="pb-layout" hidden>
+      <p class="layout-heading">Pickleball layout</p>
+      <div class="combo-row" role="group" aria-label="Pickleball layout">
+        <button type="button" data-pb="one" class="on" aria-pressed="true">1 pickleball court</button>
+        <button type="button" data-pb="two" aria-pressed="false">2 pickleball courts across</button>
+      </div>
+      <p class="equip-note" id="pb-note"></p>
+    </div>
     <div class="combo" id="combo" hidden>
       <div class="combo-row" role="group" aria-label="Combination tower mode">
         <button type="button" data-tower="basketball" class="on" aria-pressed="true">Basketball mode</button>
         <button type="button" data-tower="netball" aria-pressed="false">Netball mode</button>
       </div>
       <p class="equip-note" id="outreach"></p>
-    </div>
-    <div class="combo" id="pb-layout" hidden>
-      <div class="combo-row" role="group" aria-label="Pickleball layout">
-        <button type="button" data-pb="one" class="on" aria-pressed="true">1 court (standard)</button>
-        <button type="button" data-pb="two" aria-pressed="false">2 courts across</button>
-      </div>
-      <p class="equip-note" id="pb-note"></p>
     </div>
     <div class="combo" id="half-court" hidden>
       <p class="layout-heading">Basketball layout</p>
@@ -285,6 +287,7 @@
         <button type="button" data-css="plexipave" aria-pressed="false">Plexipave</button>
         <button type="button" data-css="cooltop" aria-pressed="false">Cooltop</button>
       </div>
+      <p class="system-note" id="css-blurb"></p>
     </div>
     <p class="helper">Pick an area, then a colour.</p>
     <p class="tip" id="colour-tip">Lighter colours stay cooler underfoot.</p>
@@ -528,6 +531,15 @@
   ];
   var CSS_SYSTEMS = { rebound: CSS_REBOUND, plexipave: CSS_PLEXIPAVE, cooltop: CSS_COOLTOP };
   var CSS_SYSTEM_NAMES = { rebound: "Rebound Ace", plexipave: "Plexipave", cooltop: "Cooltop" };
+  /* Short notes paraphrased from the public product pages. No figures beyond what those pages state.
+     Rebound Ace: https://www.californiasportssurfaces.com/our-brands/reboundace/
+     Plexipave: https://www.californiasportssurfaces.com/our-brands/plexipave/
+     Cooltop: https://www.californiasportssurfaces.com/our-brands/cooltop/ */
+  var CSS_BLURBS = {
+    rebound: "Rebound Ace is a cushioned court system with a shock-absorbing mat underneath. It is made for frequent tennis, netball and basketball play.",
+    plexipave: "Plexipave is a hard acrylic court system. It is used for tennis, netball and other multi-sport courts, from recreation through to competition.",
+    cooltop: "Cooltop is a solar-reflective topcoat for acrylic courts, made so the surface holds less heat. It suits tennis, netball, basketball and school courts."
+  };
 
   var BRANDS = { mapei: MAPEI, greenset: GREENSET };
 
@@ -1784,8 +1796,8 @@
     var pair = pbPair();
     var names = pair.hosts.map(function (h) { return h.name; }).join(" and ");
     note.textContent = pair.fits
-      ? "Two courts across, 1.0 m apart. Both fit inside the " + names + " playing lines."
-      : "Two courts across, 1.0 m apart. They extend outside the " + names + " playing lines.";
+      ? "Two pickleball courts across, 1.0 m apart. Both fit inside the " + names + " playing lines."
+      : "Two pickleball courts across, 1.0 m apart. They extend outside the " + names + " playing lines.";
   }
 
   function swatchButton(row, activeHex, onPick) {
@@ -1810,14 +1822,14 @@
     ];
     if (state.sports.basketball) {
       list.push(state.half
-        ? { id: "keys", label: "Key", color: state.colours.keys, rows: surfaces, tip: "Lane and free-throw semicircle" }
-        : { id: "keys", label: "Keys + centre circle", color: state.colours.keys, rows: surfaces, tip: "Lane, free-throw semicircle and centre circle" });
+        ? { id: "keys", label: "Basketball key", color: state.colours.keys, rows: surfaces, tip: "Lane and free-throw semicircle" }
+        : { id: "keys", label: "Basketball key + centre circle", color: state.colours.keys, rows: surfaces, tip: "Lane, free-throw semicircle and centre circle" });
     }
     if (state.sports.netball) {
-      list.push({ id: "goals", label: "Goal circles", color: state.colours.goals, rows: surfaces });
+      list.push({ id: "goals", label: "Netball goal circles", color: state.colours.goals, rows: surfaces });
     }
     if (state.sports.pickleball) {
-      list.push({ id: "kitchen", label: "Kitchen", color: state.colours.kitchen, rows: surfaces, tip: "Kitchen (non-volley zone)" });
+      list.push({ id: "kitchen", label: "Pickleball kitchen", color: state.colours.kitchen, rows: surfaces, tip: "Kitchen (non-volley zone)" });
     }
     selectedIds().forEach(function (id) {
       list.push({
@@ -2340,6 +2352,8 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    var blurb = document.getElementById("css-blurb");
+    if (blurb) blurb.textContent = CSS_BLURBS[state.cssSystem] || CSS_BLURBS.rebound;
   }
   function applyDesign(token) {
     var parts = String(token || "").split(".");
