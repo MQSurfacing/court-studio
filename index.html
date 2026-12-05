@@ -1,7 +1,6 @@
 <!--
   MQ Court Studio for MQ Surfacing.
-  Paste this whole file into a GoDaddy Websites + Marketing HTML section.
-  Set Forced Height to 760. Leave Center align off.
+  Published as index.html on GitHub Pages and embedded in GoDaddy with an iframe.
   Edit the colour lists in the script block marked EDIT COLOURS.
 -->
 <!DOCTYPE html>
@@ -11,11 +10,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MQ Court Studio · MQ Surfacing</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #0e2438; overflow: hidden; }
+  html, body { margin: 0; height: 100%; max-height: 100%; background: #0e2438; overflow: hidden; }
   #mq-colouriser {
-    position: relative; height: 100vh; max-height: 100%;
+    position: relative; height: 100%; max-height: 100%;
     display: flex; flex-direction: column; min-height: 0; overflow: hidden;
     color: #fff; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; background: #0e2438;
+  }
+  @supports (height: 100dvh) {
+    #mq-colouriser { height: 100dvh; max-height: 100%; }
   }
   #mq-colouriser * { box-sizing: border-box; }
   #mq-colouriser header {
@@ -25,7 +27,9 @@
   #mq-colouriser .lockup { display: flex; align-items: center; gap: 10px; min-width: 0; }
   #mq-colouriser .logo { height: 34px; width: auto; display: block; flex: 0 0 auto; }
   #mq-colouriser .title { font-size: 16px; font-weight: 650; }
-  #mq-colouriser .brand { display: flex; background: rgba(0,0,0,0.22); border-radius: 999px; padding: 3px; }
+  #mq-colouriser .suppliers { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; }
+  #mq-colouriser .brand-kicker { margin: 0; flex: 0 0 auto; font-size: 11px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.72); }
+  #mq-colouriser .brand { display: flex; flex-wrap: wrap; justify-content: flex-end; background: rgba(0,0,0,0.22); border-radius: 999px; padding: 3px; max-width: 100%; }
   #mq-colouriser .brand button, #mq-colouriser button { font: inherit; color: #fff; cursor: pointer; touch-action: manipulation; }
   #mq-colouriser .brand button { border: 0; background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 13px; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; }
   #mq-colouriser .brand button img { height: 20px; width: auto; display: block; flex: 0 0 auto; background: transparent; filter: drop-shadow(0 0 0.6px #fff); }
@@ -37,10 +41,21 @@
     grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: "side court colours" "side share colours";
   }
-  #mq-colouriser .side { grid-area: side; min-height: 0; overflow: auto; background: #0f2c46; display: flex; flex-direction: column; }
-  #mq-colouriser .pane { min-height: 0; background: #0f2c46; padding: 10px 12px 14px; }
-  #mq-colouriser .pane-colours { grid-area: colours; overflow: auto; }
-  #mq-colouriser .pane-share { grid-area: share; }
+  #mq-colouriser .side { grid-area: side; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: #0f2c46; display: flex; flex-direction: column; }
+  #mq-colouriser .pane { min-height: 0; background: #0f2c46; padding: 10px 12px 18px; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  #mq-colouriser .side > .pane { flex: 0 0 auto; min-height: auto; overflow: visible; }
+  #mq-colouriser .pane-colours { grid-area: colours; overflow-y: auto; }
+  #mq-colouriser .pane-share { grid-area: share; min-height: 0; overflow-y: auto; }
+  #mq-colouriser .side::-webkit-scrollbar,
+  #mq-colouriser .pane::-webkit-scrollbar { width: 8px; }
+  #mq-colouriser .side::-webkit-scrollbar-thumb,
+  #mq-colouriser .pane::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.45); border-radius: 8px; }
+  #mq-colouriser .side,
+  #mq-colouriser .pane { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.45) transparent; }
+  #mq-colouriser .more-below {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 26px), transparent 100%);
+  }
   #mq-colouriser .court-col { grid-area: court; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #c5d3e0; }
   #mq-colouriser h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
   #mq-colouriser .view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
@@ -59,7 +74,20 @@
   #mq-colouriser .hud { position: absolute; left: 8px; bottom: 8px; max-width: 70%; pointer-events: none; }
   #mq-colouriser .tag { background: rgba(14,36,56,0.78); border-radius: 8px; padding: 6px 10px; font-size: 12px; line-height: 1.35; }
   #mq-colouriser .summary { background: #0e2438; color: #d6e6f5; font-size: 12px; line-height: 1.35; padding: 6px 10px; max-height: 3.2em; overflow: auto; }
+  #mq-colouriser .disclaimer { flex: 0 0 auto; margin: 0; padding: 3px 10px 4px; background: #0b2236; color: rgba(214,230,245,0.82); font-size: 11px; line-height: 1.3; }
   #mq-colouriser .helper { margin: 0 0 8px; font-size: 13px; color: rgba(255,255,255,0.8); }
+  #mq-colouriser .tip { margin: 0 0 8px; font-size: 12px; line-height: 1.35; color: #d6e6f5; min-height: 2.7em; }
+  #mq-colouriser .preset { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; font-size: 12px; color: rgba(255,255,255,0.82); }
+  #mq-colouriser .preset select, #mq-colouriser .size-row input {
+    font: inherit; font-size: 14px; color: #102033; background: #fff; border: 0; border-radius: 8px; min-height: 40px; padding: 6px 8px; width: 100%;
+  }
+  #mq-colouriser .size-box { margin-top: 10px; }
+  #mq-colouriser .size-box h2 { margin-top: 4px; }
+  #mq-colouriser .size-row { display: flex; gap: 8px; }
+  #mq-colouriser .size-row label { flex: 1; font-size: 12px; display: flex; flex-direction: column; gap: 4px; color: rgba(255,255,255,0.82); }
+  #mq-colouriser .size-actions { display: flex; margin-top: 8px; }
+  #mq-colouriser .warn { margin: 6px 0 0; font-size: 12px; line-height: 1.35; color: #F1CF42; }
+  #mq-colouriser .warn[hidden] { display: none; }
   #mq-colouriser .tabs { display: none; }
   #mq-colouriser .sports { display: flex; flex-wrap: wrap; gap: 6px; }
   #mq-colouriser .pill, #mq-colouriser .combo-row button, #mq-colouriser .zone, #mq-colouriser .menu button, #mq-colouriser .share-actions button {
@@ -68,7 +96,10 @@
   }
   #mq-colouriser .pill.on, #mq-colouriser .combo-row button.on, #mq-colouriser .zone.on { background: #fff; color: #145E9D; border-color: #fff; font-weight: 700; }
   #mq-colouriser .pill .dot, #mq-colouriser .zone .dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); flex: 0 0 auto; }
-  #mq-colouriser .equip { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+  #mq-colouriser .equip { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  #mq-colouriser .equip-chip { min-height: 32px; padding: 4px 8px; font-size: 12px; border: 1px solid rgba(255,255,255,0.35); background: transparent; color: rgba(255,255,255,0.88); border-radius: 8px; }
+  #mq-colouriser .equip-chip.on { border-color: #fff; color: #fff; }
+  #mq-colouriser .layout-heading { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #d6e6f5; font-weight: 650; }
   #mq-colouriser .chk { font-size: 14px; display: flex; gap: 8px; align-items: center; min-height: 36px; }
   #mq-colouriser .equip-note { margin: 4px 0 0; font-size: 12px; color: rgba(255,255,255,0.72); }
   #mq-colouriser .combo { margin-top: 8px; }
@@ -89,7 +120,9 @@
   #mq-colouriser #surround-toggle { display: none; }
   #mq-colouriser .menu label { font-size: 14px; display: flex; gap: 8px; align-items: center; min-height: 36px; }
   #mq-colouriser .share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  #mq-colouriser .share-actions button.primary { background: #145E9D; border-color: #145E9D; font-weight: 700; }
+  #mq-colouriser .share-actions button.primary, #mq-colouriser .sheet a.primary { background: #145E9D; border-color: #145E9D; font-weight: 700; }
+  #mq-colouriser #btn-quote { flex: 1 1 100%; }
+  #mq-colouriser #size-reset { border: 1px solid rgba(255,255,255,0.4); background: transparent; border-radius: 999px; padding: 8px 12px; font-size: 13px; min-height: 40px; }
   #mq-colouriser .err { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #0e2438; }
   #mq-colouriser .modal { position: absolute; inset: 0; background: rgba(6,16,28,0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 8; }
   #mq-colouriser .modal[hidden] { display: none; }
@@ -105,7 +138,7 @@
   #mq-colouriser .msg { min-height: 1.2em; margin: 6px 0 0; font-size: 12px; }
   #mq-colouriser .save-file { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
   #mq-colouriser button:focus-visible, #mq-colouriser .sw:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  #mq-colouriser.is-full header, #mq-colouriser.is-full .pane, #mq-colouriser.is-full .summary, #mq-colouriser.is-full .tabs { display: none !important; }
+  #mq-colouriser.is-full header, #mq-colouriser.is-full .pane, #mq-colouriser.is-full .summary, #mq-colouriser.is-full .disclaimer, #mq-colouriser.is-full .tabs { display: none !important; }
   #mq-colouriser.is-full .workspace { display: block; }
   #mq-colouriser.is-full .side { display: contents; }
   #mq-colouriser.is-full .court-col { position: absolute; inset: 0; height: auto; z-index: 7; }
@@ -115,22 +148,31 @@
   }
   @media (max-width: 700px) {
     #mq-colouriser .workspace, #mq-colouriser .side { display: contents; }
-    #mq-colouriser .court-col { order: 1; height: 45vh; flex: 0 0 auto; display: flex; }
+    #mq-colouriser .court-col { order: 1; flex: 0 0 42%; height: auto; min-height: 0; display: flex; }
     #mq-colouriser .summary, #mq-colouriser .tag, #mq-colouriser .note, #mq-colouriser .helper-desk { display: none; }
     #mq-colouriser .tabs { order: 2; display: flex; flex: 0 0 auto; background: #0b2236; }
     #mq-colouriser .tabs button { flex: 1; min-height: 48px; border: 0; border-top: 2px solid transparent; background: transparent; color: #fff; font-size: 12px; padding: 6px 2px; }
     #mq-colouriser .tabs button.on { background: #0f2c46; border-top-color: #fff; font-weight: 700; }
-    #mq-colouriser .pane { display: none; order: 3; flex: 1; min-height: 0; }
+    #mq-colouriser .side > .pane,
+    #mq-colouriser .pane { display: none; order: 3; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     #mq-colouriser .pane.active { display: block; }
     #mq-colouriser .float-save { display: inline-flex; }
     #mq-colouriser .logo { height: 32px; }
+    #mq-colouriser .disclaimer { font-size: 10px; padding: 3px 8px; }
+    #mq-colouriser header { flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+    #mq-colouriser .suppliers { flex: 1 1 100%; flex-direction: column; align-items: flex-start; gap: 4px; }
+    #mq-colouriser .brand-kicker { font-size: 10px; }
+    #mq-colouriser .brand { width: 100%; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    #mq-colouriser .brand button { padding: 4px 8px; font-size: 12px; white-space: nowrap; flex: 0 0 auto; }
+    #mq-colouriser .brand button img { height: 18px; }
     #mq-colouriser .title { font-size: 14px; }
     #mq-colouriser .zones { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
     #mq-colouriser .zone { flex: 0 0 auto; min-height: 44px; }
-    #mq-colouriser .pill, #mq-colouriser .combo-row button, #mq-colouriser .menu button, #mq-colouriser .share-actions button, #mq-colouriser .chk { min-height: 44px; }
+    #mq-colouriser .pill, #mq-colouriser .combo-row button, #mq-colouriser .menu button, #mq-colouriser .share-actions button, #mq-colouriser .share-actions a, #mq-colouriser .chk, #mq-colouriser .preset select, #mq-colouriser .size-row input, #mq-colouriser #size-reset { min-height: 44px; }
     #mq-colouriser .sw i { height: 48px; }
     #mq-colouriser .sw em { max-height: 2.4em; overflow: hidden; }
     #mq-colouriser .sheet img { max-height: 180px; }
+    #mq-colouriser .sheet button, #mq-colouriser .modal a { min-height: 44px; }
   }
 </style>
 </head>
@@ -141,15 +183,28 @@
       <img class="logo" alt="MQ Surfacing" width="117" height="68" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 117 68' width='117' height='68'><g transform='translate(0,68) scale(0.1,-0.1)'><path fill='%23fff' d='M233 662 c-153 -55 -247 -203 -229 -362 29 -248 317 -383 515 -240 38 28 45 30 79 20 20 -5 96 -10 167 -10 130 0 130 0 167 30 37 31 37 31 10 75 -15 25 -30 45 -35 45 -4 0 -25 -12 -47 -26 -37 -25 -39 -28 -25 -44 8 -9 15 -20 15 -25 0 -9 -227 -1 -237 8 -3 4 7 35 23 69 59 131 28 285 -78 384 -27 25 -69 54 -94 65 -65 29 -167 34 -231 11z m226 -67 c112 -56 172 -180 149 -307 -9 -50 -44 -128 -58 -128 -3 0 -16 7 -28 16 -43 30 -52 65 -52 194 0 120 0 120 -43 120 -43 0 -43 0 -67 -90 -12 -50 -26 -92 -29 -95 -4 -2 -18 39 -31 91 -23 94 -23 94 -67 94 -43 0 -43 0 -43 -150 0 -150 0 -150 25 -150 25 0 25 1 26 88 1 48 0 97 -1 110 -4 48 9 17 30 -70 30 -133 28 -128 60 -128 32 0 31 -2 66 146 19 79 19 79 24 -28 5 -107 5 -107 49 -152 44 -44 44 -44 -6 -70 -110 -55 -221 -41 -311 39 -65 58 -95 127 -96 215 0 214 215 351 403 255z M1077 310 c-45 -34 -77 -50 -97 -50 -36 0 -37 -5 -5 -53 30 -43 45 -47 45 -12 0 19 17 37 76 80 68 51 85 73 58 82 -5 1 -39 -20 -77 -47z'/></g></svg>">
       <div class="title">MQ Court Studio</div>
     </div>
+    <div class="suppliers">
+    <p class="brand-kicker">Trusted court systems</p>
     <div class="brand" role="group" aria-label="Coating brand">
       <button type="button" data-brand="mapei" class="on" aria-pressed="true"><img alt="" width="40" height="35" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 35' width='40' height='35'><g transform='translate(0,35) scale(0.1,-0.1)'><path fill='%230073C4' d='M55 333 c17 -41 15 -53 -19 -127 -39 -84 -43 -110 -24 -151 20 -45 55 -55 188 -55 133 0 168 10 188 55 20 43 15 65 -39 183 l-52 112 -125 0 c-114 0 -124 -1 -117 -17z m224 -59 c12 -27 12 -27 -13 -11 -40 27 -146 7 -146 -27 0 -8 -7 -16 -15 -20 -14 -5 -14 -2 0 24 8 16 15 36 15 45 0 12 14 15 73 15 70 0 74 -1 86 -26z m-21 -20 c36 -25 25 -94 -15 -94 -8 0 -13 12 -13 28 0 20 -7 33 -25 42 l-26 14 23 13 c29 16 29 16 56 -3z m52 -47 c0 -5 -4 -5 -10 -2 -5 3 -10 14 -10 23 0 15 2 15 10 2 5 -8 10 -19 10 -23z m-136 0 c16 -12 16 -14 -8 -27 -19 -9 -26 -21 -26 -42 0 -26 -2 -28 -20 -18 -26 14 -27 67 -2 86 22 17 34 17 56 1z m161 -53 c30 -73 15 -104 -49 -104 -39 0 -40 0 -18 16 12 8 22 24 22 35 0 10 5 19 10 19 6 0 10 16 10 35 0 44 6 44 25 -1z m-231 -47 c10 -15 31 -34 45 -42 25 -14 25 -14 -24 -15 -74 0 -89 24 -62 98 11 33 12 33 17 11 3 -13 14 -37 24 -52z m151 21 c23 11 25 10 25 -13 0 -36 -39 -59 -74 -44 -19 9 -26 20 -26 40 0 27 2 28 25 17 19 -8 31 -8 50 0z m-48 -74 c-3 -3 -12 -4 -19 -1 -8 3 -5 6 6 6 11 1 17 -2 13 -5z'/><path fill='%23fff' d='M120 285 c0 -9 -7 -29 -15 -45 -14 -26 -14 -29 0 -24 8 4 15 12 15 20 0 34 106 54 146 27 25 -16 25 -16 13 11 -12 25 -16 26 -86 26 -59 0 -73 -3 -73 -15z M202 257 l-23 -13 26 -14 c18 -9 25 -22 25 -42 0 -16 5 -28 13 -28 40 0 51 69 15 94 -27 19 -27 19 -56 3z M290 228 c0 -9 5 -20 10 -23 13 -8 13 5 0 25 -8 13 -10 13 -10 -2z M118 206 c-25 -19 -24 -72 2 -86 18 -10 20 -8 20 18 0 21 7 33 26 42 24 13 24 15 8 27 -22 16 -34 16 -56 -1z M310 155 c0 -19 -4 -35 -10 -35 -5 0 -10 -9 -10 -19 0 -11 -10 -27 -22 -35 -22 -16 -21 -16 18 -16 64 0 79 31 49 104 -19 45 -25 45 -25 1z M63 148 c-27 -74 -12 -98 62 -98 49 1 49 1 24 15 -30 16 -62 59 -69 94 -5 22 -6 22 -17 -11z M180 111 c0 -20 7 -31 26 -40 35 -15 74 8 74 44 0 23 -2 24 -25 13 -19 -8 -31 -8 -50 0 -23 11 -25 10 -25 -17z M188 53 c7 -3 16 -2 19 1 4 3 -2 6 -13 5 -11 0 -14 -3 -6 -6z'/></g></svg>">Mapei</button>
       <button type="button" data-brand="greenset" aria-pressed="false"><img alt="" width="40" height="40" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' width='40' height='40'><rect width='40' height='40' rx='8' fill='%234CDE71'/><circle cx='30' cy='14' r='6' fill='%23fff'/><polygon points='12,24 34,24 30,32 8,32' fill='%23fff'/></svg>">GreenSet</button>
+      <button type="button" data-brand="css" aria-pressed="false"><img alt="" width="40" height="40" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140' width='40' height='40'><g transform='translate(0,140) scale(0.1,-0.1)'><path fill='%2351505A' d='M125 820 l-130 -130 125 -125 125 -125 130 130 130 130 -125 125 -125 125 -130 -130z'/><path fill='%2395C23D' d='M392 1088 l-92 -93 147 -147 148 -148 -153 -153 -152 -152 93 -93 92 -92 245 245 245 245 -240 240 -240 240 -93 -92z'/><path fill='%230D1025' d='M612 1308 l-82 -83 262 -262 263 -263 -268 -268 -267 -267 83 -83 c45 -45 89 -82 97 -82 8 0 170 155 360 345 l345 345 -350 350 c-192 193 -352 350 -355 350 -3 0 -42 -37 -88 -82z'/></g></svg>">California Sports</button>
+    </div>
     </div>
   </header>
   <div class="workspace">
   <div class="side">
   <section class="pane pane-sports" data-pane="sports">
     <h2>Sports</h2>
+    <label class="preset">Start from a preset
+      <select id="preset">
+        <option value="">Choose a preset</option>
+        <option value="tennis">Classic tennis</option>
+        <option value="school">School multi-court</option>
+        <option value="half">Backyard half-court</option>
+        <option value="greenset">GreenSet tennis</option>
+      </select>
+    </label>
     <div class="sports" id="sports" role="group" aria-label="Sports"></div>
     <div class="equip" id="equip"></div>
     <div class="combo" id="combo" hidden>
@@ -165,6 +220,29 @@
         <button type="button" data-pb="two" aria-pressed="false">2 courts across</button>
       </div>
       <p class="equip-note" id="pb-note"></p>
+    </div>
+    <div class="combo" id="half-court" hidden>
+      <p class="layout-heading">Basketball layout</p>
+      <div class="combo-row" role="group" aria-label="Basketball court length">
+        <button type="button" data-half="full" class="on" aria-pressed="true">Full court</button>
+        <button type="button" data-half="half" aria-pressed="false">Half court</button>
+      </div>
+      <p class="equip-note">One hoop, one key and a three-point arc. A practical size for a backyard slab.</p>
+    </div>
+    <div class="size-box">
+      <h2>Slab size</h2>
+      <div class="size-row">
+        <label>Length (m)
+          <input id="slab-l" type="number" min="4" max="60" step="0.1" inputmode="decimal" aria-label="Slab length in metres">
+        </label>
+        <label>Width (m)
+          <input id="slab-w" type="number" min="4" max="60" step="0.1" inputmode="decimal" aria-label="Slab width in metres">
+        </label>
+      </div>
+      <div class="size-actions">
+        <button type="button" id="size-reset">Reset to standard</button>
+      </div>
+      <p class="warn" id="size-warn" hidden>This slab is smaller than the court markings, so the lines sit past the edge.</p>
     </div>
     <p class="equip-note" id="equip-note"></p>
   </section>
@@ -197,10 +275,19 @@
       <button type="button" id="btn-save-float" class="float-save">Save</button>
     </div>
     <div class="summary" id="summary"></div>
+    <p class="disclaimer" id="colour-disclaimer">On-screen colours are a guide only. Check the official Mapei colour chart before ordering.</p>
   </div>
   <section class="pane pane-colours active" data-pane="colours">
     <h2>Colours</h2>
+    <div class="combo" id="css-system" hidden>
+      <div class="combo-row" role="group" aria-label="California Sports Surfaces system">
+        <button type="button" data-css="rebound" class="on" aria-pressed="true">Rebound Ace</button>
+        <button type="button" data-css="plexipave" aria-pressed="false">Plexipave</button>
+        <button type="button" data-css="cooltop" aria-pressed="false">Cooltop</button>
+      </div>
+    </div>
     <p class="helper">Pick an area, then a colour.</p>
+    <p class="tip" id="colour-tip">Lighter colours stay cooler underfoot.</p>
     <div id="pickers"></div>
     <p class="note">Colours are approximate screen representations. Printed charts and the installed surface can differ. Match a final choice to a physical colour card.</p>
     <p class="credit"><a href="https://mqsurfacing.com" target="_blank" rel="noopener">MQ Surfacing</a></p>
@@ -210,6 +297,7 @@
     <div class="share-actions">
       <button type="button" id="btn-share">Share</button>
       <button type="button" id="btn-save" class="primary">Save PNG</button>
+      <button type="button" id="btn-quote">Get a quote with this design</button>
     </div>
   </section>
 </div>
@@ -246,6 +334,17 @@
       <button type="button" id="share-load">Load design</button>
     </div>
     <p class="msg" id="share-msg"></p>
+  </div>
+</div>
+<div class="modal" id="quote-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Get a quote">
+    <p class="credit-line">Get a quote with this design</p>
+    <p>Email or text MQ Surfacing. The message includes this design. Add your name, suburb and phone before you send.</p>
+    <div class="row">
+      <a id="quote-email" class="primary" href="mailto:MQSurfacing@gmail.com">Email</a>
+      <a id="quote-sms" href="sms:0432777840">Text</a>
+      <button type="button" id="quote-close">Close</button>
+    </div>
   </div>
 </div>
 </div>
@@ -357,8 +456,78 @@
       ["Blue", "Sport Light Blue", "#007BBE"],
       ["Green", "Apple Green", "#257527"],
       ["Black", "Jet Black", "#0E141C"]
+    ],
+    css: [
+      ["Red", "", "#A2282F"],
+      ["Orange", "", "#D8854A"],
+      ["Yellow", "", "#EFAD48"],
+      ["Green", "", "#3A8D79"],
+      ["Blue", "", "#3D81AC"],
+      ["Black", "", "#000000"],
+      ["White", "", "#FFFFFF"]
     ]
   };
+
+  /* California Sports Surfaces court colouriser.
+     Source page: https://www.californiasportssurfaces.com/court-colorizer/
+     Palette script: https://www.californiasportssurfaces.com/wp-content/plugins/court-colorizer-v2/colorizers/tennis-pro/
+     Names are the swatch titles. Hex values are the published rgb() strings.
+     Rebound Ace Terracotta is published as rgb(123,38,30 with the closing parenthesis missing, so the numbers are used as rgb(123, 38, 30).
+     Line paints are the shared Line Paint Colors list on that same page.
+     Decoturf is also on that page and is not included here. */
+  var CSS_REBOUND = [
+    ["Byron Blue", "", "#244C80"],
+    ["Ocean Blue", "", "#275273"],
+    ["Royal Blue", "", "#2B3D62"],
+    ["Mid Gray", "", "#868591"],
+    ["Denim Blue", "", "#3A7081"],
+    ["Grass Green", "", "#537147"],
+    ["Moss Green", "", "#4D5D38"],
+    ["Terracotta", "", "#7B261E"],
+    ["Tour Purple", "", "#37388C"],
+    ["Light Green", "", "#4F9158"],
+    ["Outback Clay", "", "#975424"],
+    ["Tan", "", "#927A4C"]
+  ];
+  var CSS_PLEXIPAVE = [
+    ["Dark Green", "", "#303E24"],
+    ["Medium Green", "", "#445E37"],
+    ["Light Green", "", "#4F683B"],
+    ["Dark Blue", "", "#163255"],
+    ["Light Blue", "", "#1A5E86"],
+    ["Purple", "", "#1E1A39"],
+    ["Red", "", "#862931"],
+    ["Gray", "", "#918A80"],
+    ["Legacy Pacific Blue", "", "#0E425A"],
+    ["Legacy California Red", "", "#6B2F20"],
+    ["Legacy Velocity Blue", "", "#022B49"],
+    ["Legacy Sahara Sand", "", "#73553A"],
+    ["Legacy True Blue", "", "#084365"],
+    ["Legacy Cape Gray", "", "#646463"],
+    ["Harbour Blue", "", "#007481"],
+    ["San Pablo Blue", "", "#00A5B5"],
+    ["Lime Green", "", "#85C440"],
+    ["Yellow", "", "#FBDF19"],
+    ["Bright Red", "", "#C0311B"],
+    ["Groovy Pink", "", "#E1749E"],
+    ["Orange", "", "#F57F38"],
+    ["Maroon", "", "#572E2C"],
+    ["Black", "", "#000000"],
+    ["Dark Gray", "", "#63666B"]
+  ];
+  var CSS_COOLTOP = [
+    ["Stirling Grey", "", "#97989B"],
+    ["Steel Grey", "", "#686768"],
+    ["Nordic Blue", "", "#26578C"],
+    ["Forest Green", "", "#5A784E"],
+    ["Ice Blue", "", "#1C6995"],
+    ["Mint Green", "", "#54924F"],
+    ["Bells Blue", "", "#587E96"],
+    ["Ruby Red", "", "#CE102C"],
+    ["Earth", "", "#B76646"]
+  ];
+  var CSS_SYSTEMS = { rebound: CSS_REBOUND, plexipave: CSS_PLEXIPAVE, cooltop: CSS_COOLTOP };
+  var CSS_SYSTEM_NAMES = { rebound: "Rebound Ace", plexipave: "Plexipave", cooltop: "Cooltop" };
 
   var BRANDS = { mapei: MAPEI, greenset: GREENSET };
 
@@ -407,6 +576,9 @@
     zone: "inner",
     hoverZone: "",
     pbLayout: "one",
+    half: false,
+    slab: null,
+    cssSystem: "rebound",
     surround: { fence: false, low: false, lights: 0, benches: false, grass: false },
     linkKitchen: true,
     linkKeys: true,
@@ -414,8 +586,13 @@
     colours: { inner: "#2D5D88", outer: "#7AA2B8", lines: {}, kitchen: "#2D5D88", keys: "#2D5D88", goals: "#2D5D88" }
   };
 
+  function paletteRows(brand) {
+    if (brand === "css") return CSS_SYSTEMS[state.cssSystem] || CSS_REBOUND;
+    return BRANDS[brand];
+  }
+
   function hexOf(brand, name) {
-    var list = BRANDS[brand];
+    var list = paletteRows(brand);
     for (var i = 0; i < list.length; i++) if (list[i][0] === name) return list[i][2];
     return "#888888";
   }
@@ -427,23 +604,50 @@
   }
 
   function surfaceRows(brand) {
+    if (brand === "css") return paletteRows("css").slice();
     var list = BRANDS[brand];
     if (brand === "greenset") return list.filter(function (row) { return row[3] === "standard"; });
     return list.filter(function (row) { return row[1] !== "line"; });
   }
 
+  function supplierLabel() {
+    if (state.brand === "greenset") return "GreenSet";
+    if (state.brand === "css") return "California Sports Surfaces " + (CSS_SYSTEM_NAMES[state.cssSystem] || "Rebound Ace");
+    return "Mapei";
+  }
+
+  function chartDisclaimer() {
+    var name = state.brand === "greenset" ? "GreenSet" : state.brand === "css" ? "California Sports Surfaces" : "Mapei";
+    return "On-screen colours are a guide only. Check the official " + name + " colour chart before ordering.";
+  }
+
+  function brandCode() {
+    if (state.brand === "greenset") return "g";
+    if (state.brand === "css") return state.cssSystem === "plexipave" ? "cp" : state.cssSystem === "cooltop" ? "ct" : "cr";
+    return "m";
+  }
+
   function applyDefaults(brand) {
     var d = DEFAULTS[brand];
-    state.colours.inner = hexOf(brand, d.inner);
-    state.colours.outer = hexOf(brand, d.outer);
+    if (brand === "css") {
+      var rows = paletteRows("css");
+      state.colours.inner = rows[0][2];
+      state.colours.outer = rows[Math.min(1, rows.length - 1)][2];
+    } else {
+      state.colours.inner = hexOf(brand, d.inner);
+      state.colours.outer = hexOf(brand, d.outer);
+    }
     state.colours.kitchen = state.colours.inner;
     state.colours.keys = state.colours.inner;
     state.colours.goals = state.colours.inner;
     state.linkKitchen = true;
     state.linkKeys = true;
     state.linkGoals = true;
+    var lineNames = brand === "css"
+      ? { tennis: "White", basketball: "Yellow", netball: "White", pickleball: "White" }
+      : d.lines;
     SPORT_IDS.forEach(function (id) {
-      state.colours.lines[id] = lineHex(brand, d.lines[id]);
+      state.colours.lines[id] = lineHex(brand, lineNames[id]);
     });
   }
   applyDefaults("mapei");
@@ -889,7 +1093,19 @@
     return raw;
   }
 
+  function basketballHalfLines() {
+    var hw = 7.5;
+    var hl = 7;
+    var segs = [
+      [-hw, -hl, hw, -hl], [hw, -hl, hw, hl], [hw, hl, -hw, hl], [-hw, hl, -hw, -hl]
+    ];
+    return segs.concat(basketballEnd(1).map(function (s) {
+      return [s[0], s[1] - 7, s[2], s[3] - 7];
+    }));
+  }
+
   function basketballLines() {
+    if (state.half) return basketballHalfLines();
     var hw = 7.5;
     var hl = 14;
     var segs = [
@@ -950,7 +1166,7 @@
     var halfX = len / 2;
     var halfZ = wid + gap / 2;
     var hosts = [];
-    if (state.sports.basketball) hosts.push({ name: "basketball", hw: 7.5, hl: 14 });
+    if (state.sports.basketball) hosts.push({ name: "basketball", hw: 7.5, hl: state.half ? 7 : 14 });
     if (state.sports.netball) hosts.push({ name: "netball", hw: 7.625, hl: 15.25 });
     var fits = hosts.every(function (h) { return halfX <= h.hw + 0.02 && halfZ <= h.hl + 0.02; });
     return { gap: gap, centers: [center, -center], halfX: halfX, halfZ: halfZ, hosts: hosts, fits: fits };
@@ -1229,20 +1445,42 @@
     return SPORT_IDS.filter(function (id) { return state.sports[id]; });
   }
 
-  function courtSize() {
+  function standardSize() {
     var ids = selectedIds();
     if (!ids.length) {
-      return { L: 23.77 + 12.8, W: 10.97 + 7.32, playL: 0, playW: 0 };
+      return { L: 23.77 + 12.8, W: 10.97 + 7.32, playL: 0, playW: 0, needL: 0, needW: 0 };
     }
-    var L = 0, W = 0, playL = 0, playW = 0;
+    var L = 0, W = 0, playL = 0, playW = 0, needL = 0, needW = 0;
     ids.forEach(function (id) {
-      var s = SPORTS[id];
-      L = Math.max(L, s.playL + s.runBack * 2);
-      W = Math.max(W, s.playW + s.runSide * 2);
-      playL = Math.max(playL, s.playL);
-      playW = Math.max(playW, s.playW);
+      var playLen = SPORTS[id].playL;
+      var playWid = SPORTS[id].playW;
+      var runBack = SPORTS[id].runBack;
+      var runSide = SPORTS[id].runSide;
+      if (id === "basketball" && state.half) {
+        playLen = 14;
+        playWid = 15;
+        runBack = 1.5;
+        runSide = 1.5;
+      }
+      L = Math.max(L, playLen + runBack * 2);
+      W = Math.max(W, playWid + runSide * 2);
+      playL = Math.max(playL, playLen);
+      playW = Math.max(playW, playWid);
+      needL = Math.max(needL, playLen);
+      needW = Math.max(needW, playWid);
     });
-    return { L: L, W: W, playL: playL, playW: playW };
+    return { L: L, W: W, playL: playL, playW: playW, needL: needL, needW: needW };
+  }
+
+  function courtSize() {
+    var size = standardSize();
+    if (state.slab && state.slab.L && state.slab.W) {
+      size.L = state.slab.L;
+      size.W = state.slab.W;
+      size.custom = true;
+    }
+    size.tight = size.needL > 0 && (size.L + 0.05 < size.needL || size.W + 0.05 < size.needW);
+    return size;
   }
 
   var currentSpan = 30;
@@ -1279,15 +1517,15 @@
     }
 
     if (state.sports.basketball) {
-      [1, -1].forEach(function (sign) {
+      (state.half ? [-7] : [14, -14]).forEach(function (baseY) {
+        var dir = baseY >= 0 ? 1 : -1;
+        var ftY = baseY - dir * 5.8;
         var halfW = 2.45;
-        var baseY = -sign * 14;
-        var ftY = -sign * 8.2;
         var keyShape = new THREE.Shape();
         keyShape.moveTo(-halfW, baseY);
         keyShape.lineTo(-halfW, ftY);
         keyShape.lineTo(-1.8, ftY);
-        if (sign > 0) keyShape.absarc(0, ftY, 1.8, Math.PI, 0, true);
+        if (dir < 0) keyShape.absarc(0, ftY, 1.8, Math.PI, 0, true);
         else keyShape.absarc(0, ftY, 1.8, Math.PI, Math.PI * 2, false);
         keyShape.lineTo(halfW, ftY);
         keyShape.lineTo(halfW, baseY);
@@ -1296,17 +1534,21 @@
         key.rotation.x = -Math.PI / 2;
         key.position.y = 0.008;
         key.renderOrder = 4;
+        key.castShadow = false;
         key.receiveShadow = true;
         key.userData.zone = "keys";
         slabGroup.add(key);
       });
-      var circle = new THREE.Mesh(new THREE.CircleGeometry(1.8, 40), keyMat);
-      circle.rotation.x = -Math.PI / 2;
-      circle.position.y = 0.008;
-      circle.renderOrder = 4;
-      circle.receiveShadow = true;
-      circle.userData.zone = "keys";
-      slabGroup.add(circle);
+      if (!state.half) {
+        var circle = new THREE.Mesh(new THREE.CircleGeometry(1.8, 40), keyMat);
+        circle.rotation.x = -Math.PI / 2;
+        circle.position.y = 0.008;
+        circle.renderOrder = 4;
+        circle.castShadow = false;
+        circle.receiveShadow = true;
+        circle.userData.zone = "keys";
+        slabGroup.add(circle);
+      }
     }
     if (state.sports.netball) {
       [1, -1].forEach(function (sign) {
@@ -1377,15 +1619,18 @@
       });
     }
     comboHeads = [];
-    var bothEnds = state.sports.basketball && state.sports.netball;
+    var bothEnds = state.sports.basketball && state.sports.netball && !state.half;
     var showCombo = bothEnds && state.equip.basketball && state.equip.netball;
     if (showCombo) {
       equipGroup.add(makeComboTower(1));
       equipGroup.add(makeComboTower(-1));
     } else {
       if (state.sports.basketball && state.equip.basketball) {
-        equipGroup.add(makeHoop(1, 28));
-        equipGroup.add(makeHoop(-1, 28));
+        if (state.half) equipGroup.add(makeHoop(1, 14));
+        else {
+          equipGroup.add(makeHoop(1, 28));
+          equipGroup.add(makeHoop(-1, 28));
+        }
       }
       if (state.sports.netball && state.equip.netball) {
         equipGroup.add(makeNetballGoal(1, 30.5));
@@ -1394,6 +1639,8 @@
     }
     updateComboUi();
     updatePbUi();
+    updateHalfUi();
+    updateSummary();
 
     var span = Math.max(size.L, size.W, 16);
     currentSpan = span;
@@ -1411,8 +1658,11 @@
     buildSurround(size);
 
     var ids = selectedIds();
-    var names = ids.length ? ids.map(function (id) { return SPORTS[id].label; }).join(" + ") : "No sport selected";
-    sizeLabel.textContent = names + " · " + size.W.toFixed(1) + " × " + size.L.toFixed(1) + " m including run-off";
+    var names = ids.length ? ids.map(function (id) {
+      return id === "basketball" && state.half ? "Half-court basketball" : SPORTS[id].label;
+    }).join(" + ") : "No sport selected";
+    sizeLabel.textContent = names + " · " + size.L.toFixed(1) + " × " + size.W.toFixed(1) + " m including run-off";
+    syncSizeInputs();
 
     var note = document.getElementById("equip-note");
     if (showTwoNets && showTennisNet) {
@@ -1424,6 +1674,7 @@
     } else {
       note.textContent = "";
     }
+    queueOverflow();
   }
 
   function viewVector(mode) {
@@ -1499,7 +1750,7 @@
   }
 
   function updateComboUi() {
-    var both = state.sports.basketball && state.sports.netball;
+    var both = state.sports.basketball && state.sports.netball && !state.half;
     var box = document.getElementById("combo");
     box.hidden = !both;
     box.querySelectorAll("button").forEach(function (b) {
@@ -1558,7 +1809,9 @@
       { id: "outer", label: "Outer run-off", color: state.colours.outer, rows: surfaces }
     ];
     if (state.sports.basketball) {
-      list.push({ id: "keys", label: "Keys + centre circle", color: state.colours.keys, rows: surfaces, tip: "Lane, free-throw semicircle and centre circle" });
+      list.push(state.half
+        ? { id: "keys", label: "Key", color: state.colours.keys, rows: surfaces, tip: "Lane and free-throw semicircle" }
+        : { id: "keys", label: "Keys + centre circle", color: state.colours.keys, rows: surfaces, tip: "Lane, free-throw semicircle and centre circle" });
     }
     if (state.sports.netball) {
       list.push({ id: "goals", label: "Goal circles", color: state.colours.goals, rows: surfaces });
@@ -1615,6 +1868,7 @@
       renderSports();
     }
     renderPickers();
+    chooseTip();
   }
 
   function setZone(id) {
@@ -1678,11 +1932,19 @@
   function updateSummary() {
     var host = document.getElementById("summary");
     if (!host) return;
-    var parts = [state.brand === "greenset" ? "GreenSet" : "Mapei"];
+    var size = courtSize();
+    var parts = [supplierLabel()];
+    var sports = selectedIds().map(function (id) {
+      return id === "basketball" && state.half ? "Half-court basketball" : SPORTS[id].label;
+    });
+    if (sports.length) parts.push(sports.join(" + "));
+    parts.push(size.L.toFixed(1) + " × " + size.W.toFixed(1) + " m");
     zoneChoices().forEach(function (zone) {
       parts.push(zone.label + ": " + colourLabel(zone.color));
     });
     host.textContent = parts.join(" · ");
+    var note = document.getElementById("colour-disclaimer");
+    if (note) note.textContent = chartDisclaimer();
   }
 
   function renderSports() {
@@ -1711,21 +1973,20 @@
     var host = document.getElementById("equip");
     host.innerHTML = "";
     selectedIds().forEach(function (id) {
-      var label = document.createElement("label");
-      label.className = "chk";
-      var input = document.createElement("input");
-      input.type = "checkbox";
-      input.checked = !!state.equip[id];
-      input.addEventListener("change", function () {
-        state.equip[id] = input.checked;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "equip-chip" + (state.equip[id] ? " on" : "");
+      btn.setAttribute("aria-pressed", state.equip[id] ? "true" : "false");
+      btn.setAttribute("aria-label", SPORTS[id].label + " equipment");
+      btn.textContent = SPORTS[id].label + " equipment";
+      btn.addEventListener("click", function () {
+        state.equip[id] = !state.equip[id];
         layout();
+        renderEquip();
       });
-      var text = document.createElement("span");
-      text.textContent = SPORTS[id].label + " equipment";
-      label.appendChild(input);
-      label.appendChild(text);
-      host.appendChild(label);
+      host.appendChild(btn);
     });
+    queueOverflow();
   }
 
   document.querySelectorAll(".brand button").forEach(function (btn) {
@@ -1742,6 +2003,8 @@
       paintColours();
       renderSports();
       renderPickers();
+      updateCssUi();
+      chooseTip();
     });
   });
 
@@ -1842,6 +2105,32 @@
     g.fillStyle = "#ffffff";
     g.textBaseline = "middle";
     g.fillText(label, textX, y + chipH / 2);
+    var note = chartDisclaimer();
+    var noteSize = Math.max(10, Math.round(lh * 0.28));
+    g.font = noteSize + "px Segoe UI, Helvetica, Arial, sans-serif";
+    var noteMax = out.width - pad * 2;
+    var words = note.split(" ");
+    var noteLines = [];
+    var noteLine = "";
+    for (var n = 0; n < words.length; n++) {
+      var next = noteLine ? noteLine + " " + words[n] : words[n];
+      if (g.measureText(next).width > noteMax && noteLine) {
+        noteLines.push(noteLine);
+        noteLine = words[n];
+      } else noteLine = next;
+    }
+    if (noteLine) noteLines.push(noteLine);
+    if (noteLines.length && noteLines.length <= 2 && y > noteLines.length * (noteSize + 3) + 6) {
+      var barH = noteLines.length * (noteSize + 2) + 8;
+      var barY = y - barH;
+      g.fillStyle = "rgba(14,36,56,0.82)";
+      g.fillRect(0, barY, out.width, barH);
+      g.fillStyle = "#ffffff";
+      g.textBaseline = "middle";
+      for (var r = 0; r < noteLines.length; r++) {
+        g.fillText(noteLines[r], pad, barY + 4 + noteSize / 2 + r * (noteSize + 2));
+      }
+    }
     var blob = canvasBlob(out);
     if (saveUrl) URL.revokeObjectURL(saveUrl);
     saveUrl = URL.createObjectURL(blob);
@@ -1873,6 +2162,30 @@
     document.getElementById("modal").hidden = true;
   });
 
+  function markOverflow() {
+    var nodes = root.querySelectorAll(".side, .pane");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var shown = window.getComputedStyle(el).display;
+      if (shown === "none" || shown === "contents") {
+        el.classList.remove("more-below");
+        continue;
+      }
+      var more = el.scrollHeight > el.clientHeight + 12 && el.scrollTop + el.clientHeight < el.scrollHeight - 12;
+      el.classList.toggle("more-below", more);
+    }
+  }
+  var overflowQueued = false;
+  function queueOverflow() {
+    if (overflowQueued) return;
+    overflowQueued = true;
+    requestAnimationFrame(function () {
+      overflowQueued = false;
+      markOverflow();
+    });
+  }
+  root.addEventListener("scroll", queueOverflow, true);
+
   function resize() {
     var w = view.clientWidth || 640;
     var h = view.clientHeight || 480;
@@ -1882,6 +2195,7 @@
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
     sun.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024);
+    queueOverflow();
   }
 
   var last = performance.now();
@@ -1948,7 +2262,14 @@
     var equip = SPORT_IDS.map(function (id) { return state.equip[id] ? "1" : "0"; }).join("");
     var colours = hex6(c.inner) + hex6(c.outer) + SPORT_IDS.map(function (id) { return hex6(c.lines[id]); }).join("") + hex6(c.kitchen) + hex6(c.keys) + hex6(c.goals);
     var links = (state.linkKitchen ? "1" : "0") + (state.linkKeys ? "1" : "0") + (state.linkGoals ? "1" : "0");
-    return ["1", state.brand === "greenset" ? "g" : "m", sports, equip, state.pbLayout === "two" ? "2" : "1", state.towerMode === "netball" ? "n" : "b", colours, links, String(surroundBits()), cameraPack()].join(".");
+    var version = (state.half || state.slab) ? "2" : "1";
+    var parts = [version, brandCode(), sports, equip, state.pbLayout === "two" ? "2" : "1", state.towerMode === "netball" ? "n" : "b", colours, links, String(surroundBits()), cameraPack()];
+    if (version === "2") {
+      parts.push(state.half ? "h" : "f");
+      parts.push(state.slab ? String(Math.round(state.slab.L * 100)) : "0");
+      parts.push(state.slab ? String(Math.round(state.slab.W * 100)) : "0");
+    }
+    return parts.join(".");
   }
   function shareLink() {
     var base = String(SHARE_BASE_URL || "").replace(/\/$/, "");
@@ -1968,7 +2289,7 @@
     }
     text = text.split(/[\s&#]/)[0];
     try { text = decodeURIComponent(text); } catch (err) {}
-    return /^1\.[mg]\./.test(text) ? text : "";
+    return /^[12]\.(?:m|g|cr|cp|ct)\./.test(text) ? text : "";
   }
   function readDesignToken() {
     try {
@@ -1977,7 +2298,7 @@
     } catch (err) {}
     var hash = location.hash || "";
     if (hash.indexOf("design=") >= 0) return decodeURIComponent(hash.split("design=")[1].split("&")[0]);
-    if (/^#1\.[mg]\./.test(hash)) return hash.slice(1);
+    if (/^#[12]\.(?:m|g|cr|cp|ct)\./.test(hash)) return hash.slice(1);
     return "";
   }
   function setMatNow(mat, hex) {
@@ -2008,12 +2329,27 @@
     });
     var n = [state.surround.fence, state.surround.low, state.surround.lights, state.surround.benches, state.surround.grass].filter(Boolean).length;
     document.getElementById("surround-toggle").textContent = n ? "Surroundings · " + n : "Surroundings";
+    updateCssUi();
+  }
+  function updateCssUi() {
+    var box = document.getElementById("css-system");
+    if (!box) return;
+    box.hidden = state.brand !== "css";
+    box.querySelectorAll("button").forEach(function (b) {
+      var on = b.getAttribute("data-css") === state.cssSystem;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
   function applyDesign(token) {
     var parts = String(token || "").split(".");
-    if (parts.length < 11 || parts[0] !== "1") return false;
+    if (parts.length < 11 || (parts[0] !== "1" && parts[0] !== "2")) return false;
     if (parts[6].length !== 54 || !/^[0-9A-F]+$/i.test(parts[6])) return false;
-    state.brand = parts[1] === "g" ? "greenset" : "mapei";
+    if (parts[1] === "g") state.brand = "greenset";
+    else if (parts[1] === "cp" || parts[1] === "ct" || parts[1] === "cr") {
+      state.brand = "css";
+      state.cssSystem = parts[1] === "cp" ? "plexipave" : parts[1] === "ct" ? "cooltop" : "rebound";
+    } else state.brand = "mapei";
     SPORT_IDS.forEach(function (id, i) {
       state.sports[id] = parts[2].charAt(i) === "1";
       state.equip[id] = parts[3].charAt(i) === "1";
@@ -2037,6 +2373,10 @@
     state.surround.lights = (bits & 8) ? 6 : (bits & 4) ? 4 : 0;
     state.surround.benches = !!(bits & 16);
     state.surround.grass = !!(bits & 32);
+    state.half = parts[0] === "2" && parts[12] === "h";
+    var lenCm = parts[0] === "2" ? Number(parts[13]) : 0;
+    var widCm = parts[0] === "2" ? Number(parts[14]) : 0;
+    state.slab = (lenCm >= 400 && widCm >= 400 && lenCm <= 6000 && widCm <= 6000) ? { L: lenCm / 100, W: widCm / 100 } : null;
     setMatNow(innerMat, state.colours.inner);
     setMatNow(outerMat, state.colours.outer);
     setMatNow(kitchenMat, state.colours.kitchen);
@@ -2057,6 +2397,7 @@
       controls.target.set(0, 0, 0);
       controls.update();
     }
+    chooseTip();
     return true;
   }
   function fillShare() {
@@ -2079,6 +2420,239 @@
       }, selectBox);
     } else selectBox();
   }
+
+  function updateHalfUi() {
+    var box = document.getElementById("half-court");
+    if (!box) return;
+    box.hidden = !state.sports.basketball;
+    box.querySelectorAll("button").forEach(function (b) {
+      var on = (b.getAttribute("data-half") === "half") === !!state.half;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function syncSizeInputs() {
+    var size = courtSize();
+    var len = document.getElementById("slab-l");
+    var wid = document.getElementById("slab-w");
+    if (len && document.activeElement !== len) len.value = size.L.toFixed(1);
+    if (wid && document.activeElement !== wid) wid.value = size.W.toFixed(1);
+    var warn = document.getElementById("size-warn");
+    if (warn) warn.hidden = !size.tight;
+  }
+
+  function clampSlab(value) {
+    var n = Math.round(Number(value) * 10) / 10;
+    if (!isFinite(n)) return null;
+    return Math.max(4, Math.min(60, n));
+  }
+
+  function commitSlab() {
+    var L = clampSlab(document.getElementById("slab-l").value);
+    var W = clampSlab(document.getElementById("slab-w").value);
+    if (L == null || W == null) {
+      syncSizeInputs();
+      return;
+    }
+    var std = standardSize();
+    if (Math.abs(L - std.L) < 0.05 && Math.abs(W - std.W) < 0.05) state.slab = null;
+    else state.slab = { L: L, W: W };
+    layout();
+    updateSummary();
+  }
+
+  var PRESETS = {
+    tennis: {
+      brand: "mapei", half: false, towerMode: "basketball", pbLayout: "one",
+      sports: { tennis: true, basketball: false, netball: false, pickleball: false },
+      inner: "Sydney Blue", outer: "Apple Green", lines: { tennis: "White" },
+      surround: { fence: false, low: false, lights: 0, benches: false, grass: false }
+    },
+    school: {
+      brand: "mapei", half: false, towerMode: "basketball", pbLayout: "one",
+      sports: { tennis: false, basketball: true, netball: true, pickleball: false },
+      inner: "Sydney Blue", outer: "Dark Green", lines: { basketball: "Yellow", netball: "White" },
+      keys: "Night Blue", goals: "Sea Green", linkKeys: false, linkGoals: false,
+      surround: { fence: true, low: false, lights: 0, benches: true, grass: true }
+    },
+    half: {
+      brand: "mapei", half: true, towerMode: "basketball", pbLayout: "one",
+      sports: { tennis: false, basketball: true, netball: false, pickleball: false },
+      inner: "Sea Blue", outer: "Light Blue", lines: { basketball: "White" },
+      surround: { fence: false, low: false, lights: 0, benches: false, grass: true }
+    },
+    greenset: {
+      brand: "greenset", half: false, towerMode: "basketball", pbLayout: "one",
+      sports: { tennis: true, basketball: false, netball: false, pickleball: false },
+      inner: "Velocity Blue (Australian Open)", outer: "True Blue (Australian Open)", lines: { tennis: "White" },
+      surround: { fence: false, low: false, lights: 0, benches: false, grass: false }
+    }
+  };
+
+  function applyPreset(id) {
+    var preset = PRESETS[id];
+    if (!preset) return;
+    state.brand = preset.brand;
+    state.half = !!preset.half;
+    state.slab = null;
+    state.towerMode = preset.towerMode;
+    state.pbLayout = preset.pbLayout;
+    SPORT_IDS.forEach(function (sport) {
+      state.sports[sport] = !!preset.sports[sport];
+      state.equip[sport] = true;
+    });
+    applyDefaults(preset.brand);
+    state.colours.inner = hexOf(preset.brand, preset.inner);
+    state.colours.outer = hexOf(preset.brand, preset.outer);
+    state.colours.kitchen = state.colours.inner;
+    state.colours.keys = preset.keys ? hexOf(preset.brand, preset.keys) : state.colours.inner;
+    state.colours.goals = preset.goals ? hexOf(preset.brand, preset.goals) : state.colours.inner;
+    state.linkKitchen = true;
+    state.linkKeys = preset.linkKeys !== false;
+    state.linkGoals = preset.linkGoals !== false;
+    Object.keys(preset.lines).forEach(function (sport) {
+      state.colours.lines[sport] = lineHex(preset.brand, preset.lines[sport]);
+    });
+    state.surround = {
+      fence: !!preset.surround.fence,
+      low: !!preset.surround.low,
+      lights: preset.surround.lights || 0,
+      benches: !!preset.surround.benches,
+      grass: !!preset.surround.grass
+    };
+    setMatNow(innerMat, state.colours.inner);
+    setMatNow(outerMat, state.colours.outer);
+    setMatNow(kitchenMat, state.colours.kitchen);
+    setMatNow(keyMat, state.colours.keys);
+    setMatNow(goalMat, state.colours.goals);
+    SPORT_IDS.forEach(function (sport) { setMatNow(lineMats[sport], state.colours.lines[sport]); });
+    syncModeButtons();
+    renderSports();
+    renderEquip();
+    renderPickers();
+    layout();
+    flyTo(viewVector("default"));
+    chooseTip();
+    document.getElementById("preset").value = "";
+  }
+
+  function colourBits(hex, rows) {
+    var want = String(hex || "").toLowerCase();
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][2]).toLowerCase() === want) return rows[i][0] + (rows[i][1] ? " (" + rows[i][1] + ")" : "");
+    }
+    return hex || "";
+  }
+
+  function quoteBody() {
+    var size = courtSize();
+    var sports = selectedIds().map(function (id) {
+      return id === "basketball" && state.half ? "Basketball (half court)" : SPORTS[id].label;
+    }).join(", ") || "None selected";
+    var lines = [
+      "Court quote request",
+      "",
+      "Design code:",
+      designCode(),
+      "",
+      "Link:",
+      shareLink(),
+      "",
+      "Sports: " + sports,
+      "Court size: " + size.L.toFixed(1) + " m long × " + size.W.toFixed(1) + " m wide",
+      "System: " + supplierLabel(),
+      ""
+    ];
+    zoneChoices().forEach(function (zone) {
+      lines.push(zone.label + ": " + colourBits(zone.color, zone.rows));
+    });
+    lines.push("", "Name: ", "Suburb: ", "Phone: ", "", chartDisclaimer());
+    return lines.join("\n");
+  }
+
+  function openQuote() {
+    var body = quoteBody();
+    document.getElementById("quote-email").href = "mailto:MQSurfacing@gmail.com?subject=" + encodeURIComponent("Court quote request") + "&body=" + encodeURIComponent(body);
+    document.getElementById("quote-sms").href = "sms:0432777840?body=" + encodeURIComponent(body);
+    document.getElementById("quote-modal").hidden = false;
+  }
+
+  var TIPS = [
+    "Lighter colours stay cooler underfoot.",
+    "Dark blue and green hide wear and scuffs.",
+    "High-contrast lines are easier to see for juniors and older players.",
+    "Two-tone courts help separate playing and run-off areas."
+  ];
+  var tipIndex = 0;
+  function colourLum(hex) {
+    var c = new THREE.Color(hex || "#888888");
+    return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  }
+  function relevantTip() {
+    var inner = colourLum(state.colours.inner);
+    var outer = colourLum(state.colours.outer);
+    var name = colourLabel(state.colours.inner).toLowerCase();
+    if (inner > 0.62) return 0;
+    if (inner < 0.32 && /blue|green/.test(name)) return 1;
+    var ids = selectedIds();
+    var line = colourLum(ids.length ? state.colours.lines[ids[0]] : "#ffffff");
+    if (Math.abs(line - inner) > 0.4) return 2;
+    if (Math.abs(inner - outer) > 0.08) return 3;
+    return 3;
+  }
+  function showTip(index) {
+    tipIndex = (index + TIPS.length) % TIPS.length;
+    var el = document.getElementById("colour-tip");
+    if (el) el.textContent = TIPS[tipIndex];
+  }
+  function chooseTip() { showTip(relevantTip()); }
+
+  document.getElementById("css-system").addEventListener("click", function (event) {
+    var btn = event.target.closest("button");
+    if (!btn) return;
+    var id = btn.getAttribute("data-css");
+    if (!id || id === state.cssSystem) return;
+    state.cssSystem = id;
+    applyDefaults("css");
+    paintColours();
+    renderSports();
+    renderPickers();
+    updateCssUi();
+    chooseTip();
+  });
+
+  document.getElementById("preset").addEventListener("change", function () {
+    if (this.value) applyPreset(this.value);
+  });
+  document.getElementById("half-court").addEventListener("click", function (event) {
+    var btn = event.target.closest("button");
+    if (!btn) return;
+    var next = btn.getAttribute("data-half") === "half";
+    if (!btn.getAttribute("data-half") || next === state.half) return;
+    state.half = next;
+    layout();
+    renderPickers();
+    flyTo(viewVector("default"));
+  });
+  document.getElementById("slab-l").addEventListener("change", commitSlab);
+  document.getElementById("slab-w").addEventListener("change", commitSlab);
+  document.getElementById("size-reset").addEventListener("mousedown", function () {
+    state.slab = null;
+    var std = standardSize();
+    document.getElementById("slab-l").value = std.L.toFixed(1);
+    document.getElementById("slab-w").value = std.W.toFixed(1);
+  });
+  document.getElementById("size-reset").addEventListener("click", function () {
+    state.slab = null;
+    layout();
+    updateSummary();
+  });
+  document.getElementById("btn-quote").addEventListener("click", openQuote);
+  document.getElementById("quote-close").addEventListener("click", function () {
+    document.getElementById("quote-modal").hidden = true;
+  });
+  setInterval(function () { showTip(tipIndex + 1); }, 8000);
 
   document.getElementById("btn-share").addEventListener("click", copyShare);
   document.getElementById("share-close").addEventListener("click", function () {
@@ -2126,6 +2700,7 @@
   renderSports();
   renderEquip();
   renderPickers();
+  chooseTip();
   resize();
   var openedFromLink = applyDesign(readDesignToken());
   if (!openedFromLink) {
