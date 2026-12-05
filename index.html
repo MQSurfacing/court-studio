@@ -1,0 +1,2142 @@
+<!--
+  MQ Court Studio for MQ Surfacing.
+  Paste this whole file into a GoDaddy Websites + Marketing HTML section.
+  Set Forced Height to 760. Leave Center align off.
+  Edit the colour lists in the script block marked EDIT COLOURS.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MQ Court Studio · MQ Surfacing</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0e2438; overflow: hidden; }
+  #mq-colouriser {
+    position: relative; height: 100vh; max-height: 100%;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    color: #fff; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; background: #0e2438;
+  }
+  #mq-colouriser * { box-sizing: border-box; }
+  #mq-colouriser header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 12px; background: #145E9D; flex: 0 0 auto;
+  }
+  #mq-colouriser .lockup { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #mq-colouriser .logo { height: 34px; width: auto; display: block; flex: 0 0 auto; }
+  #mq-colouriser .title { font-size: 16px; font-weight: 650; }
+  #mq-colouriser .brand { display: flex; background: rgba(0,0,0,0.22); border-radius: 999px; padding: 3px; }
+  #mq-colouriser .brand button, #mq-colouriser button { font: inherit; color: #fff; cursor: pointer; touch-action: manipulation; }
+  #mq-colouriser .brand button { border: 0; background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 13px; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; }
+  #mq-colouriser .brand button img { height: 20px; width: auto; display: block; flex: 0 0 auto; background: transparent; filter: drop-shadow(0 0 0.6px #fff); }
+  #mq-colouriser .brand button.on img { filter: none; }
+  #mq-colouriser .brand button.on { background: #fff; color: #145E9D; font-weight: 700; }
+  #mq-colouriser .workspace {
+    flex: 1; min-height: 0; display: grid;
+    grid-template-columns: minmax(210px, 250px) minmax(0, 1fr) minmax(240px, 320px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "side court colours" "side share colours";
+  }
+  #mq-colouriser .side { grid-area: side; min-height: 0; overflow: auto; background: #0f2c46; display: flex; flex-direction: column; }
+  #mq-colouriser .pane { min-height: 0; background: #0f2c46; padding: 10px 12px 14px; }
+  #mq-colouriser .pane-colours { grid-area: colours; overflow: auto; }
+  #mq-colouriser .pane-share { grid-area: share; }
+  #mq-colouriser .court-col { grid-area: court; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #c5d3e0; }
+  #mq-colouriser h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
+  #mq-colouriser .view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  #mq-colouriser .view canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #mq-colouriser .corner, #mq-colouriser .float-save, #mq-colouriser .back {
+    position: absolute; z-index: 2; pointer-events: auto;
+  }
+  #mq-colouriser .corner { top: 8px; right: 8px; display: flex; gap: 6px; }
+  #mq-colouriser .corner button, #mq-colouriser .back, #mq-colouriser .float-save {
+    min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.45);
+    background: rgba(14,36,56,0.82); font-size: 16px;
+  }
+  #mq-colouriser .back { top: 8px; left: 8px; padding: 0 12px; }
+  #mq-colouriser .back[hidden] { display: none; }
+  #mq-colouriser .float-save { display: none; left: 8px; bottom: 8px; padding: 0 12px; font-size: 13px; font-weight: 700; }
+  #mq-colouriser .hud { position: absolute; left: 8px; bottom: 8px; max-width: 70%; pointer-events: none; }
+  #mq-colouriser .tag { background: rgba(14,36,56,0.78); border-radius: 8px; padding: 6px 10px; font-size: 12px; line-height: 1.35; }
+  #mq-colouriser .summary { background: #0e2438; color: #d6e6f5; font-size: 12px; line-height: 1.35; padding: 6px 10px; max-height: 3.2em; overflow: auto; }
+  #mq-colouriser .helper { margin: 0 0 8px; font-size: 13px; color: rgba(255,255,255,0.8); }
+  #mq-colouriser .tabs { display: none; }
+  #mq-colouriser .sports { display: flex; flex-wrap: wrap; gap: 6px; }
+  #mq-colouriser .pill, #mq-colouriser .combo-row button, #mq-colouriser .zone, #mq-colouriser .menu button, #mq-colouriser .share-actions button {
+    border: 1px solid rgba(255,255,255,0.4); background: transparent; color: #fff; border-radius: 999px; padding: 8px 12px; font-size: 13px;
+    min-height: 40px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  #mq-colouriser .pill.on, #mq-colouriser .combo-row button.on, #mq-colouriser .zone.on { background: #fff; color: #145E9D; border-color: #fff; font-weight: 700; }
+  #mq-colouriser .pill .dot, #mq-colouriser .zone .dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); flex: 0 0 auto; }
+  #mq-colouriser .equip { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+  #mq-colouriser .chk { font-size: 14px; display: flex; gap: 8px; align-items: center; min-height: 36px; }
+  #mq-colouriser .equip-note { margin: 4px 0 0; font-size: 12px; color: rgba(255,255,255,0.72); }
+  #mq-colouriser .combo { margin-top: 8px; }
+  #mq-colouriser .combo[hidden] { display: none; }
+  #mq-colouriser .combo-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  #mq-colouriser h3 { margin: 10px 0 6px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #d6e6f5; }
+  #mq-colouriser .zones { display: flex; flex-wrap: wrap; gap: 6px; }
+  #mq-colouriser .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  #mq-colouriser .sw { border: 0; background: transparent; padding: 0; text-align: left; color: #fff; min-width: 0; }
+  #mq-colouriser .sw i { display: block; height: 36px; border-radius: 8px; border: 2px solid transparent; }
+  #mq-colouriser .sw em { display: block; font-style: normal; font-size: 12px; line-height: 1.2; margin-top: 4px; white-space: normal; }
+  #mq-colouriser .sw small { display: block; font-size: 11px; color: rgba(255,255,255,0.7); white-space: normal; }
+  #mq-colouriser .sw[aria-pressed="true"] i { border-color: #fff; box-shadow: 0 0 0 1px #145E9D; }
+  #mq-colouriser .note, #mq-colouriser .credit { font-size: 12px; line-height: 1.4; color: rgba(255,255,255,0.74); }
+  #mq-colouriser .credit a { color: #fff; }
+  #mq-colouriser .menu { display: flex; flex-direction: column; gap: 6px; }
+  #mq-colouriser .menu[hidden] { display: flex; }
+  #mq-colouriser #surround-toggle { display: none; }
+  #mq-colouriser .menu label { font-size: 14px; display: flex; gap: 8px; align-items: center; min-height: 36px; }
+  #mq-colouriser .share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  #mq-colouriser .share-actions button.primary { background: #145E9D; border-color: #145E9D; font-weight: 700; }
+  #mq-colouriser .err { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #0e2438; }
+  #mq-colouriser .modal { position: absolute; inset: 0; background: rgba(6,16,28,0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 8; }
+  #mq-colouriser .modal[hidden] { display: none; }
+  #mq-colouriser .sheet { background: #0f2c46; border-radius: 12px; padding: 12px; max-width: 100%; max-height: 100%; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+  #mq-colouriser .sheet img { width: auto; max-width: 100%; max-height: min(52vh, 460px); height: auto; display: block; margin: 0 auto; border-radius: 8px; background: #ddd; object-fit: contain; }
+  #mq-colouriser .sheet p { margin: 10px 0 0; font-size: 13px; line-height: 1.4; }
+  #mq-colouriser .sheet .credit-line { margin: 0; font-weight: 650; }
+  #mq-colouriser .sheet .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  #mq-colouriser .sheet button, #mq-colouriser .modal a { background: rgba(14,36,56,0.82); border: 1px solid rgba(255,255,255,0.35); border-radius: 8px; padding: 8px 12px; min-height: 40px; color: #fff; text-decoration: none; }
+  #mq-colouriser .sheet button.primary { background: #145E9D; border-color: #145E9D; font-weight: 700; }
+  #mq-colouriser .sheet textarea { width: 100%; margin-top: 4px; padding: 6px; font: inherit; font-size: 12px; color: #102033; background: #fff; border: 0; border-radius: 6px; }
+  #mq-colouriser .sheet label { display: block; margin-top: 8px; font-size: 12px; }
+  #mq-colouriser .msg { min-height: 1.2em; margin: 6px 0 0; font-size: 12px; }
+  #mq-colouriser .save-file { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  #mq-colouriser button:focus-visible, #mq-colouriser .sw:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #mq-colouriser.is-full header, #mq-colouriser.is-full .pane, #mq-colouriser.is-full .summary, #mq-colouriser.is-full .tabs { display: none !important; }
+  #mq-colouriser.is-full .workspace { display: block; }
+  #mq-colouriser.is-full .side { display: contents; }
+  #mq-colouriser.is-full .court-col { position: absolute; inset: 0; height: auto; z-index: 7; }
+  #mq-colouriser.is-full .view { height: 100%; }
+  @media (max-width: 1000px) {
+    #mq-colouriser .workspace { grid-template-columns: minmax(168px, 200px) minmax(0, 1fr) minmax(190px, 240px); }
+  }
+  @media (max-width: 700px) {
+    #mq-colouriser .workspace, #mq-colouriser .side { display: contents; }
+    #mq-colouriser .court-col { order: 1; height: 45vh; flex: 0 0 auto; display: flex; }
+    #mq-colouriser .summary, #mq-colouriser .tag, #mq-colouriser .note, #mq-colouriser .helper-desk { display: none; }
+    #mq-colouriser .tabs { order: 2; display: flex; flex: 0 0 auto; background: #0b2236; }
+    #mq-colouriser .tabs button { flex: 1; min-height: 48px; border: 0; border-top: 2px solid transparent; background: transparent; color: #fff; font-size: 12px; padding: 6px 2px; }
+    #mq-colouriser .tabs button.on { background: #0f2c46; border-top-color: #fff; font-weight: 700; }
+    #mq-colouriser .pane { display: none; order: 3; flex: 1; min-height: 0; }
+    #mq-colouriser .pane.active { display: block; }
+    #mq-colouriser .float-save { display: inline-flex; }
+    #mq-colouriser .logo { height: 32px; }
+    #mq-colouriser .title { font-size: 14px; }
+    #mq-colouriser .zones { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+    #mq-colouriser .zone { flex: 0 0 auto; min-height: 44px; }
+    #mq-colouriser .pill, #mq-colouriser .combo-row button, #mq-colouriser .menu button, #mq-colouriser .share-actions button, #mq-colouriser .chk { min-height: 44px; }
+    #mq-colouriser .sw i { height: 48px; }
+    #mq-colouriser .sw em { max-height: 2.4em; overflow: hidden; }
+    #mq-colouriser .sheet img { max-height: 180px; }
+  }
+</style>
+</head>
+<body>
+<div id="mq-colouriser">
+  <header>
+    <div class="lockup">
+      <img class="logo" alt="MQ Surfacing" width="117" height="68" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 117 68' width='117' height='68'><g transform='translate(0,68) scale(0.1,-0.1)'><path fill='%23fff' d='M233 662 c-153 -55 -247 -203 -229 -362 29 -248 317 -383 515 -240 38 28 45 30 79 20 20 -5 96 -10 167 -10 130 0 130 0 167 30 37 31 37 31 10 75 -15 25 -30 45 -35 45 -4 0 -25 -12 -47 -26 -37 -25 -39 -28 -25 -44 8 -9 15 -20 15 -25 0 -9 -227 -1 -237 8 -3 4 7 35 23 69 59 131 28 285 -78 384 -27 25 -69 54 -94 65 -65 29 -167 34 -231 11z m226 -67 c112 -56 172 -180 149 -307 -9 -50 -44 -128 -58 -128 -3 0 -16 7 -28 16 -43 30 -52 65 -52 194 0 120 0 120 -43 120 -43 0 -43 0 -67 -90 -12 -50 -26 -92 -29 -95 -4 -2 -18 39 -31 91 -23 94 -23 94 -67 94 -43 0 -43 0 -43 -150 0 -150 0 -150 25 -150 25 0 25 1 26 88 1 48 0 97 -1 110 -4 48 9 17 30 -70 30 -133 28 -128 60 -128 32 0 31 -2 66 146 19 79 19 79 24 -28 5 -107 5 -107 49 -152 44 -44 44 -44 -6 -70 -110 -55 -221 -41 -311 39 -65 58 -95 127 -96 215 0 214 215 351 403 255z M1077 310 c-45 -34 -77 -50 -97 -50 -36 0 -37 -5 -5 -53 30 -43 45 -47 45 -12 0 19 17 37 76 80 68 51 85 73 58 82 -5 1 -39 -20 -77 -47z'/></g></svg>">
+      <div class="title">MQ Court Studio</div>
+    </div>
+    <div class="brand" role="group" aria-label="Coating brand">
+      <button type="button" data-brand="mapei" class="on" aria-pressed="true"><img alt="" width="40" height="35" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 35' width='40' height='35'><g transform='translate(0,35) scale(0.1,-0.1)'><path fill='%230073C4' d='M55 333 c17 -41 15 -53 -19 -127 -39 -84 -43 -110 -24 -151 20 -45 55 -55 188 -55 133 0 168 10 188 55 20 43 15 65 -39 183 l-52 112 -125 0 c-114 0 -124 -1 -117 -17z m224 -59 c12 -27 12 -27 -13 -11 -40 27 -146 7 -146 -27 0 -8 -7 -16 -15 -20 -14 -5 -14 -2 0 24 8 16 15 36 15 45 0 12 14 15 73 15 70 0 74 -1 86 -26z m-21 -20 c36 -25 25 -94 -15 -94 -8 0 -13 12 -13 28 0 20 -7 33 -25 42 l-26 14 23 13 c29 16 29 16 56 -3z m52 -47 c0 -5 -4 -5 -10 -2 -5 3 -10 14 -10 23 0 15 2 15 10 2 5 -8 10 -19 10 -23z m-136 0 c16 -12 16 -14 -8 -27 -19 -9 -26 -21 -26 -42 0 -26 -2 -28 -20 -18 -26 14 -27 67 -2 86 22 17 34 17 56 1z m161 -53 c30 -73 15 -104 -49 -104 -39 0 -40 0 -18 16 12 8 22 24 22 35 0 10 5 19 10 19 6 0 10 16 10 35 0 44 6 44 25 -1z m-231 -47 c10 -15 31 -34 45 -42 25 -14 25 -14 -24 -15 -74 0 -89 24 -62 98 11 33 12 33 17 11 3 -13 14 -37 24 -52z m151 21 c23 11 25 10 25 -13 0 -36 -39 -59 -74 -44 -19 9 -26 20 -26 40 0 27 2 28 25 17 19 -8 31 -8 50 0z m-48 -74 c-3 -3 -12 -4 -19 -1 -8 3 -5 6 6 6 11 1 17 -2 13 -5z'/><path fill='%23fff' d='M120 285 c0 -9 -7 -29 -15 -45 -14 -26 -14 -29 0 -24 8 4 15 12 15 20 0 34 106 54 146 27 25 -16 25 -16 13 11 -12 25 -16 26 -86 26 -59 0 -73 -3 -73 -15z M202 257 l-23 -13 26 -14 c18 -9 25 -22 25 -42 0 -16 5 -28 13 -28 40 0 51 69 15 94 -27 19 -27 19 -56 3z M290 228 c0 -9 5 -20 10 -23 13 -8 13 5 0 25 -8 13 -10 13 -10 -2z M118 206 c-25 -19 -24 -72 2 -86 18 -10 20 -8 20 18 0 21 7 33 26 42 24 13 24 15 8 27 -22 16 -34 16 -56 -1z M310 155 c0 -19 -4 -35 -10 -35 -5 0 -10 -9 -10 -19 0 -11 -10 -27 -22 -35 -22 -16 -21 -16 18 -16 64 0 79 31 49 104 -19 45 -25 45 -25 1z M63 148 c-27 -74 -12 -98 62 -98 49 1 49 1 24 15 -30 16 -62 59 -69 94 -5 22 -6 22 -17 -11z M180 111 c0 -20 7 -31 26 -40 35 -15 74 8 74 44 0 23 -2 24 -25 13 -19 -8 -31 -8 -50 0 -23 11 -25 10 -25 -17z M188 53 c7 -3 16 -2 19 1 4 3 -2 6 -13 5 -11 0 -14 -3 -6 -6z'/></g></svg>">Mapei</button>
+      <button type="button" data-brand="greenset" aria-pressed="false"><img alt="" width="40" height="40" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' width='40' height='40'><rect width='40' height='40' rx='8' fill='%234CDE71'/><circle cx='30' cy='14' r='6' fill='%23fff'/><polygon points='12,24 34,24 30,32 8,32' fill='%23fff'/></svg>">GreenSet</button>
+    </div>
+  </header>
+  <div class="workspace">
+  <div class="side">
+  <section class="pane pane-sports" data-pane="sports">
+    <h2>Sports</h2>
+    <div class="sports" id="sports" role="group" aria-label="Sports"></div>
+    <div class="equip" id="equip"></div>
+    <div class="combo" id="combo" hidden>
+      <div class="combo-row" role="group" aria-label="Combination tower mode">
+        <button type="button" data-tower="basketball" class="on" aria-pressed="true">Basketball mode</button>
+        <button type="button" data-tower="netball" aria-pressed="false">Netball mode</button>
+      </div>
+      <p class="equip-note" id="outreach"></p>
+    </div>
+    <div class="combo" id="pb-layout" hidden>
+      <div class="combo-row" role="group" aria-label="Pickleball layout">
+        <button type="button" data-pb="one" class="on" aria-pressed="true">1 court (standard)</button>
+        <button type="button" data-pb="two" aria-pressed="false">2 courts across</button>
+      </div>
+      <p class="equip-note" id="pb-note"></p>
+    </div>
+    <p class="equip-note" id="equip-note"></p>
+  </section>
+  <section class="pane pane-surround" data-pane="surround">
+    <h2>Surroundings</h2>
+    <div class="surround" id="surround">
+      <button type="button" id="surround-toggle" aria-expanded="true" aria-controls="surround-menu">Surroundings</button>
+      <div class="menu" id="surround-menu">
+        <button type="button" data-surr="none">None</button>
+        <label><input type="checkbox" data-surr="fence"> Perimeter chain-wire fence</label>
+        <label><input type="checkbox" data-surr="low"> Low fence and gates</label>
+        <label><input type="checkbox" data-surr="lights4"> Court lighting, 4 poles</label>
+        <label><input type="checkbox" data-surr="lights6"> Court lighting, 6 poles</label>
+        <label><input type="checkbox" data-surr="benches"> Spectator benches</label>
+        <label><input type="checkbox" data-surr="grass"> Grass surrounds</label>
+        <button type="button" data-surr="school">School</button>
+      </div>
+    </div>
+  </section>
+  </div>
+  <div class="court-col">
+    <div class="view" id="view">
+      <div class="corner">
+        <button type="button" id="btn-reset" aria-label="Reset view" title="Reset view (R)">↺</button>
+        <button type="button" id="btn-top" aria-label="Top-down" title="Top-down (T)">⊞</button>
+        <button type="button" id="btn-full" aria-label="Full screen court" title="Full screen court">⛶</button>
+      </div>
+      <button type="button" id="btn-back" class="back" hidden>Back</button>
+      <div class="hud"><div class="tag" id="size-label">Loading court…</div></div>
+      <button type="button" id="btn-save-float" class="float-save">Save</button>
+    </div>
+    <div class="summary" id="summary"></div>
+  </div>
+  <section class="pane pane-colours active" data-pane="colours">
+    <h2>Colours</h2>
+    <p class="helper">Pick an area, then a colour.</p>
+    <div id="pickers"></div>
+    <p class="note">Colours are approximate screen representations. Printed charts and the installed surface can differ. Match a final choice to a physical colour card.</p>
+    <p class="credit"><a href="https://mqsurfacing.com" target="_blank" rel="noopener">MQ Surfacing</a></p>
+  </section>
+  <section class="pane pane-share" data-pane="share">
+    <h2>Share/Save</h2>
+    <div class="share-actions">
+      <button type="button" id="btn-share">Share</button>
+      <button type="button" id="btn-save" class="primary">Save PNG</button>
+    </div>
+  </section>
+</div>
+<nav class="tabs" role="tablist" aria-label="Studio sections">
+  <button type="button" data-tab="sports" aria-selected="false">Sports</button>
+  <button type="button" data-tab="colours" class="on" aria-selected="true">Colours</button>
+  <button type="button" data-tab="surround" aria-selected="false">Surroundings</button>
+  <button type="button" data-tab="share" aria-selected="false">Share/Save</button>
+</nav>
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Save image">
+    <img id="shot" alt="MQ Court Studio court">
+    <p class="credit-line">MQ Surfacing mqsurfacing.com</p>
+    <p>Right-click (or press and hold on mobile) and choose Save image.</p>
+    <div class="row">
+      <button type="button" id="modal-close">Close</button>
+    </div>
+    <a id="save-file" class="save-file" download="mq-court-studio.png">Save PNG</a>
+  </div>
+</div>
+<div class="modal" id="share-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Share this design">
+    <p class="credit-line">Share this design</p>
+    <p>Open the link, then paste this code into "Paste a design code" in the studio.</p>
+    <label for="share-out">Link and design code</label>
+    <textarea id="share-out" rows="5" readonly></textarea>
+    <div class="row">
+      <button type="button" id="share-copy" class="primary">Copy</button>
+      <button type="button" id="share-close">Close</button>
+    </div>
+    <label for="share-paste">Paste a design code</label>
+    <textarea id="share-paste" rows="3"></textarea>
+    <div class="row">
+      <button type="button" id="share-load">Load design</button>
+    </div>
+    <p class="msg" id="share-msg"></p>
+  </div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* The public page that will contain this widget.
+     Change this to the GoDaddy page address. The share link is
+     SHARE_BASE_URL + "#design=" + the design code. */
+  var SHARE_BASE_URL = "https://mqsurfacing.com/design-your-court";
+
+  /* ============================================================
+     EDIT COLOURS
+     Each row is [name, code, "#RRGGBB"].
+     Names and codes are the published product names.
+     Hex values are approximate screen colours, not a match standard.
+     Mapei rows are the Mapecoat TNS chart only, TNS 0–35.
+     GreenSet rows follow the GreenSet colour chart.
+     Velocity Blue and True Blue use the screen values supplied
+     for MQ's two-tone blue (76,124,160 and 56,140,208).
+     The colour-chart file fills were darker (#0C5B94 and #00638A).
+     Add, remove, or recolour rows, then reload.
+     Line defaults are the names in LINE_DEFAULTS.
+     ============================================================ */
+  var MAPEI = [
+    ["White", "TNS 0", "#E9E4DB"],
+    ["Light Grey", "TNS 1", "#ABB3AC"],
+    ["Dark Grey", "TNS 2", "#5C5C5C"],
+    ["Yellow", "TNS 3", "#D1B162"],
+    ["Sunshine Yellow", "TNS 4", "#D7A133"],
+    ["Ochre", "TNS 5", "#977849"],
+    ["Brown", "TNS 6", "#614E38"],
+    ["Pink", "TNS 7", "#D7937B"],
+    ["Powder Pink", "TNS 8", "#AD716B"],
+    ["Orange", "TNS 9", "#B96832"],
+    ["Red", "TNS 10", "#754134"],
+    ["Lilac", "TNS 11", "#C2B3B7"],
+    ["Violet", "TNS 12", "#615564"],
+    ["Turquoise", "TNS 13", "#9CBDC6"],
+    ["Light Blue", "TNS 14", "#7AA2B8"],
+    ["Sea Blue", "TNS 15", "#2C7F98"],
+    ["Dark Blue", "TNS 16", "#396383"],
+    ["Sea Green", "TNS 17", "#92CDA7"],
+    ["Light Green", "TNS 18", "#48BC8F"],
+    ["Apple Green", "TNS 19", "#91BE90"],
+    ["Dark Green", "TNS 20", "#5F7E55"],
+    ["Forest Green", "TNS 21", "#46513F"],
+    ["Night Blue", "TNS 22", "#25526F"],
+    ["Light Red", "TNS 23", "#8C4537"],
+    ["Swiss Red", "TNS 24", "#BF4236"],
+    ["Black", "TNS 25", "#2D2B32"],
+    ["Canyon Brown", "TNS 26", "#6D5A50"],
+    ["Pink", "TNS 27", "#D1868C"],
+    ["Melbourne Blue", "TNS 28", "#00858D"],
+    ["New York Blue", "TNS 29", "#0C354A"],
+    ["London Green", "TNS 30", "#536B43"],
+    ["Miami Purple", "TNS 31", "#38344B"],
+    ["Paris Red", "TNS 32", "#572A2B"],
+    ["Rio Green", "TNS 33", "#9CA940"],
+    ["Arena Yellow", "TNS 34", "#F1CF42"],
+    ["Sydney Blue", "TNS 35", "#2D5D88"]
+  ];
+
+  /* Fourth field is the GreenSet chart split: "standard" (Available Immediately)
+     or "special" (Check delivery time). Surface pickers in GreenSet mode use standard only.
+     True Blue and Velocity Blue are on the standard side of that chart. */
+  var GREENSET = [
+    ["Virgin Blue", "", "#004889", "special"],
+    ["Light Blue (London Finals)", "London Finals", "#358FB9", "special"],
+    ["Lavender", "", "#71579C", "special"],
+    ["Light Green", "", "#0F6526", "special"],
+    ["Pink", "", "#D92C86", "special"],
+    ["Master Purple", "", "#66436D", "special"],
+    ["Miami Purple", "", "#69215D", "special"],
+    ["Traffic Red", "", "#E20019", "special"],
+    ["Signal Yellow", "", "#F8B100", "special"],
+    ["Sand Beige", "", "#CAA977", "special"],
+    ["Jet Black (Paris Bercy)", "Paris Bercy", "#0E141C", "special"],
+    ["Anthracite", "", "#22343F", "special"],
+    ["Sport Light Blue", "", "#007BBE", "standard"],
+    ["Sport Dark Blue (Paris Bercy)", "Paris Bercy", "#103144", "standard"],
+    ["Dark Red", "", "#7F3E2B", "standard"],
+    ["Apple Green", "", "#257527", "standard"],
+    ["Dark Green (Rio Games)", "Rio Games", "#1B503B", "standard"],
+    ["Light Terracotta", "", "#914620", "standard"],
+    ["True Blue (Australian Open)", "Australian Open", "#388CD0", "standard"],
+    ["Velocity Blue (Australian Open)", "Australian Open", "#4C7CA0", "standard"],
+    ["Intermediate Grey (Davis Cup)", "Davis Cup", "#84888A", "standard"]
+  ];
+
+  /* Line marking only. Six colours, closest chart colour where the brand has one. */
+  var LINE_COLOURS = {
+    mapei: [
+      ["White", "TNS 0", "#E9E4DB"],
+      ["Yellow", "TNS 34 Arena Yellow", "#F1CF42"],
+      ["Red", "TNS 24 Swiss Red", "#BF4236"],
+      ["Blue", "TNS 15 Sea Blue", "#2C7F98"],
+      ["Green", "TNS 18 Light Green", "#48BC8F"],
+      ["Black", "TNS 25", "#2D2B32"]
+    ],
+    greenset: [
+      ["White", "line", "#F4F6F8"],
+      ["Yellow", "Signal Yellow", "#F8B100"],
+      ["Red", "Traffic Red", "#E20019"],
+      ["Blue", "Sport Light Blue", "#007BBE"],
+      ["Green", "Apple Green", "#257527"],
+      ["Black", "Jet Black", "#0E141C"]
+    ]
+  };
+
+  var BRANDS = { mapei: MAPEI, greenset: GREENSET };
+
+  var DEFAULTS = {
+    mapei: {
+      inner: "Sydney Blue",
+      outer: "Light Blue",
+      lines: { tennis: "White", basketball: "Yellow", netball: "Red", pickleball: "Blue" }
+    },
+    greenset: {
+      inner: "Velocity Blue (Australian Open)",
+      outer: "True Blue (Australian Open)",
+      lines: { tennis: "White", basketball: "Yellow", netball: "Red", pickleball: "Blue" }
+    }
+  };
+
+  /* Court sizes in metres. play is the marked court.
+     runBack / runSide are the default run-off beyond the lines.
+     Tennis: ITF doubles court, overall 36.57 x 18.29 m (120 x 60 ft).
+     Basketball: FIBA 28 x 15 m, 2 m run-off.
+     Netball: 30.5 x 15.25 m, 3.05 m run-off.
+     Pickleball: 44 x 20 ft court, recommended 60 x 30 ft overall. */
+  var SPORTS = {
+    tennis: { label: "Tennis", playL: 23.77, playW: 10.97, runBack: 6.4, runSide: 3.66, line: 0.05 },
+    basketball: { label: "Basketball", playL: 28, playW: 15, runBack: 2, runSide: 2, line: 0.05 },
+    netball: { label: "Netball", playL: 30.5, playW: 15.25, runBack: 3.05, runSide: 3.05, line: 0.05 },
+    pickleball: { label: "Pickleball", playL: 13.4112, playW: 6.096, runBack: 2.4384, runSide: 1.524, line: 0.0508 }
+  };
+  var SPORT_IDS = ["tennis", "basketball", "netball", "pickleball"];
+
+  var root = document.getElementById("mq-colouriser");
+  var view = document.getElementById("view");
+  var sizeLabel = document.getElementById("size-label");
+
+  if (!window.THREE || !THREE.OrbitControls) {
+    view.insertAdjacentHTML("beforeend", '<div class="err">The 3D view could not load its graphics library. Check that jsDelivr is allowed, or use the hosted iframe embed.</div>');
+    sizeLabel.textContent = "Graphics library blocked";
+    return;
+  }
+
+  var state = {
+    brand: "mapei",
+    sports: { tennis: true, basketball: false, netball: false, pickleball: false },
+    equip: { tennis: true, basketball: true, netball: true, pickleball: true },
+    towerMode: "basketball",
+    zone: "inner",
+    hoverZone: "",
+    pbLayout: "one",
+    surround: { fence: false, low: false, lights: 0, benches: false, grass: false },
+    linkKitchen: true,
+    linkKeys: true,
+    linkGoals: true,
+    colours: { inner: "#2D5D88", outer: "#7AA2B8", lines: {}, kitchen: "#2D5D88", keys: "#2D5D88", goals: "#2D5D88" }
+  };
+
+  function hexOf(brand, name) {
+    var list = BRANDS[brand];
+    for (var i = 0; i < list.length; i++) if (list[i][0] === name) return list[i][2];
+    return "#888888";
+  }
+
+  function lineHex(brand, name) {
+    var list = LINE_COLOURS[brand];
+    for (var i = 0; i < list.length; i++) if (list[i][0] === name) return list[i][2];
+    return "#F4F6F8";
+  }
+
+  function surfaceRows(brand) {
+    var list = BRANDS[brand];
+    if (brand === "greenset") return list.filter(function (row) { return row[3] === "standard"; });
+    return list.filter(function (row) { return row[1] !== "line"; });
+  }
+
+  function applyDefaults(brand) {
+    var d = DEFAULTS[brand];
+    state.colours.inner = hexOf(brand, d.inner);
+    state.colours.outer = hexOf(brand, d.outer);
+    state.colours.kitchen = state.colours.inner;
+    state.colours.keys = state.colours.inner;
+    state.colours.goals = state.colours.inner;
+    state.linkKitchen = true;
+    state.linkKeys = true;
+    state.linkGoals = true;
+    SPORT_IDS.forEach(function (id) {
+      state.colours.lines[id] = lineHex(brand, d.lines[id]);
+    });
+  }
+  applyDefaults("mapei");
+
+  function srgb(hex) {
+    return new THREE.Color(hex).convertSRGBToLinear();
+  }
+
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false, powerPreference: "high-performance" });
+  var sky = new THREE.Color(0xb7cbe0).convertSRGBToLinear();
+  renderer.setClearColor(sky, 1);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
+  view.insertBefore(renderer.domElement, view.firstChild);
+
+  var scene = new THREE.Scene();
+  scene.background = sky;
+  scene.fog = new THREE.Fog(sky.clone(), 90, 180);
+
+  var camera = new THREE.PerspectiveCamera(38, 1, 0.08, 400);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI / 2 - 0.04;
+  controls.minPolarAngle = 0.05;
+  controls.rotateSpeed = 0.75;
+  controls.enableZoom = true;
+  controls.zoomSpeed = 0.85;
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  controls.target.set(0, 0, 0);
+
+  var hemi = new THREE.HemisphereLight(0xe7f0f8, 0x8d867c, 0.42);
+  scene.add(hemi);
+  var sun = new THREE.DirectionalLight(0xfff5e8, 0.85);
+  sun.position.set(18, 32, 14);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.bias = -0.00035;
+  sun.shadow.normalBias = 0.04;
+  scene.add(sun);
+  scene.add(sun.target);
+  var fill = new THREE.DirectionalLight(0xd5e4f2, 0.16);
+  fill.position.set(-16, 12, -10);
+  scene.add(fill);
+
+  var UNIT = new THREE.BoxGeometry(1, 1, 1);
+  var CYL = new THREE.CylinderGeometry(1, 1, 1, 14, 1);
+
+  function noiseTexture() {
+    var c = document.createElement("canvas");
+    c.width = c.height = 512;
+    var g = c.getContext("2d");
+    g.fillStyle = "#b7b0a6";
+    g.fillRect(0, 0, 512, 512);
+    for (var i = 0; i < 7000; i++) {
+      var v = 120 + Math.random() * 90;
+      g.fillStyle = "rgba(" + (v | 0) + "," + ((v - 6) | 0) + "," + ((v - 12) | 0) + "," + (0.15 + Math.random() * 0.35) + ")";
+      var s = Math.random() * 4 + 1;
+      g.fillRect(Math.random() * 512, Math.random() * 512, s, s * (0.4 + Math.random()));
+    }
+    g.strokeStyle = "rgba(90,84,76,0.18)";
+    g.lineWidth = 2;
+    for (var k = 0; k < 10; k++) {
+      g.beginPath();
+      var y0 = Math.random() * 512;
+      g.moveTo(0, y0);
+      g.lineTo(512, y0 + (Math.random() - 0.5) * 30);
+      g.stroke();
+    }
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 4;
+    return t;
+  }
+
+  function netTexture() {
+    var c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 256;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 512, 256);
+    g.strokeStyle = "rgba(248,248,248,0.95)";
+    g.lineWidth = 2;
+    var gap = 16;
+    var y0 = 18;
+    for (var x = 0; x <= 512; x += gap) {
+      g.beginPath();
+      g.moveTo(x, y0);
+      g.lineTo(x, 256);
+      g.stroke();
+    }
+    for (var y = y0; y <= 256; y += gap) {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(512, y);
+      g.stroke();
+    }
+    g.fillStyle = "#f7f7f7";
+    g.fillRect(0, 0, 512, 16);
+    var t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 4;
+    return t;
+  }
+
+  function backboardTexture() {
+    var c = document.createElement("canvas");
+    c.width = 360;
+    c.height = 210;
+    var g = c.getContext("2d");
+    g.fillStyle = "#f4f5f6";
+    g.fillRect(0, 0, 360, 210);
+    g.strokeStyle = "#1c1c1c";
+    g.lineWidth = 6;
+    g.strokeRect(8, 8, 344, 194);
+    var rw = 118, rh = 90;
+    var rx = (360 - rw) / 2;
+    var ry = 210 - 48 - rh;
+    g.lineWidth = 5;
+    g.strokeRect(rx, ry, rw, rh);
+    var t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  var concreteMap = noiseTexture();
+  var concreteMat = new THREE.MeshStandardMaterial({ map: concreteMap, color: 0xffffff, roughness: 0.96, metalness: 0 });
+  concreteMat.color.convertSRGBToLinear();
+
+  function coatMat(color, rough, order) {
+    var m = new THREE.MeshStandardMaterial({
+      color: srgb(color), roughness: rough, metalness: 0,
+      transparent: false, opacity: 1, depthWrite: true, depthTest: true,
+      polygonOffset: true, polygonOffsetFactor: -order, polygonOffsetUnits: -order * 2
+    });
+    m.userData.layer = order;
+    return m;
+  }
+  var outerMat = coatMat(state.colours.outer, 0.86, 1);
+  var innerMat = coatMat(state.colours.inner, 0.82, 2);
+  var goalMat = coatMat(state.colours.goals, 0.82, 3);
+  var keyMat = coatMat(state.colours.keys, 0.82, 4);
+  var kitchenMat = coatMat(state.colours.kitchen, 0.82, 5);
+  var LINE_LAYER = { netball: 6, tennis: 7, pickleball: 8, basketball: 9 };
+  var lineMats = {};
+  SPORT_IDS.forEach(function (id) {
+    lineMats[id] = coatMat(state.colours.lines[id], 0.5, LINE_LAYER[id]);
+  });
+
+  var metalMat = new THREE.MeshStandardMaterial({ color: srgb("#3a4046"), roughness: 0.45, metalness: 0.35 });
+  var postDark = new THREE.MeshStandardMaterial({ color: srgb("#1c2422"), roughness: 0.55, metalness: 0.15 });
+  var postWhite = new THREE.MeshStandardMaterial({ color: srgb("#f2f3f4"), roughness: 0.45, metalness: 0.05 });
+  var rimMat = new THREE.MeshStandardMaterial({ color: srgb("#e85d04"), roughness: 0.4, metalness: 0.28 });
+  var strapMat = new THREE.MeshStandardMaterial({ color: srgb("#f7f7f5"), roughness: 0.5, metalness: 0 });
+  var boardBody = new THREE.MeshStandardMaterial({ color: srgb("#f3f4f5"), roughness: 0.55, metalness: 0.02 });
+  var boardFaceMat = new THREE.MeshStandardMaterial({ map: backboardTexture(), roughness: 0.5, metalness: 0.02, side: THREE.DoubleSide });
+  var netMat = new THREE.MeshStandardMaterial({
+    map: netTexture(),
+    transparent: true,
+    alphaTest: 0.4,
+    roughness: 0.65,
+    metalness: 0,
+    side: THREE.DoubleSide
+  });
+  var lineWhite = new THREE.LineBasicMaterial({ color: 0xf2f2f2 });
+
+  var court = new THREE.Group();
+  scene.add(court);
+  var slabGroup = new THREE.Group();
+  var lineGroup = new THREE.Group();
+  var equipGroup = new THREE.Group();
+  court.add(slabGroup, lineGroup, equipGroup);
+
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), new THREE.MeshStandardMaterial({ color: srgb("#b7b2a8"), roughness: 1, metalness: 0 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.22;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  var floorColour = ground.material.color.clone();
+  var surroundGroup = new THREE.Group();
+  scene.add(surroundGroup);
+  var wireTex = null;
+  var postGreen = new THREE.MeshStandardMaterial({ color: srgb("#1a3328"), roughness: 0.7, metalness: 0.05 });
+  var postBlack = new THREE.MeshStandardMaterial({ color: srgb("#1c1c1c"), roughness: 0.62, metalness: 0.08 });
+  var benchMat = new THREE.MeshStandardMaterial({ color: srgb("#6d5138"), roughness: 0.78 });
+  var lampMat = new THREE.MeshStandardMaterial({ color: srgb("#f4f1e6"), emissive: srgb("#f3e2b0"), emissiveIntensity: 0.85, roughness: 0.4 });
+  var surroundDummy = new THREE.Object3D();
+
+  function contactTexture() {
+    var c = document.createElement("canvas");
+    c.width = c.height = 256;
+    var g = c.getContext("2d");
+    var grd = g.createRadialGradient(128, 128, 30, 128, 128, 120);
+    grd.addColorStop(0, "rgba(40,36,32,0.35)");
+    grd.addColorStop(0.72, "rgba(40,36,32,0.14)");
+    grd.addColorStop(1, "rgba(40,36,32,0)");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+  var contact = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: contactTexture(), transparent: true, depthWrite: false })
+  );
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.y = -0.216;
+  scene.add(contact);
+
+  function empty(group) {
+    while (group.children.length) {
+      var child = group.children[0];
+      group.remove(child);
+      child.traverse(function (o) {
+        if (o.geometry && o.geometry !== UNIT && o.geometry !== CYL) o.geometry.dispose();
+        if (o.material && o.material.userData && o.material.userData.temp) o.material.dispose();
+      });
+    }
+  }
+
+  function wireTexture() {
+    if (wireTex) return wireTex;
+    var c = document.createElement("canvas");
+    c.width = 32;
+    c.height = 64;
+    var g = c.getContext("2d");
+    g.strokeStyle = "rgba(214,216,210,0.92)";
+    g.lineWidth = 1;
+    for (var x = 0; x <= 32; x += 4) {
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.lineTo(x, 64);
+      g.stroke();
+    }
+    for (var y = 0; y <= 64; y += 4) {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(32, y);
+      g.stroke();
+    }
+    wireTex = new THREE.CanvasTexture(c);
+    wireTex.wrapS = wireTex.wrapT = THREE.RepeatWrapping;
+    wireTex.encoding = THREE.sRGBEncoding;
+    return wireTex;
+  }
+
+  function addPosts(pts, height, radius, mat) {
+    if (!pts.length) return;
+    var mesh = new THREE.InstancedMesh(CYL, mat, pts.length);
+    for (var i = 0; i < pts.length; i++) {
+      surroundDummy.position.set(pts[i][0], height / 2, pts[i][1]);
+      surroundDummy.scale.set(radius, height, radius);
+      surroundDummy.rotation.set(0, 0, 0);
+      surroundDummy.updateMatrix();
+      mesh.setMatrixAt(i, surroundDummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    surroundGroup.add(mesh);
+  }
+
+  function addFence(W, L, margin, height, spacing, mat, chain, gate) {
+    var hw = W / 2 + margin;
+    var hl = L / 2 + margin;
+    var sides = [
+      [-hw, -hl, hw, -hl, false],
+      [hw, -hl, hw, hl, gate],
+      [hw, hl, -hw, hl, false],
+      [-hw, hl, -hw, -hl, false]
+    ];
+    var posts = [];
+    var wireMat = null;
+    if (chain) {
+      wireMat = new THREE.MeshStandardMaterial({
+        map: wireTexture(), transparent: true, alphaTest: 0.35, roughness: 0.55,
+        side: THREE.DoubleSide, depthWrite: false, color: srgb("#d5ddd4")
+      });
+      wireMat.userData.temp = true;
+    }
+    sides.forEach(function (side) {
+      var x1 = side[0], z1 = side[1], x2 = side[2], z2 = side[3];
+      var dx = x2 - x1, dz = z2 - z1;
+      var len = Math.hypot(dx, dz);
+      var n = Math.max(1, Math.round(len / spacing));
+      for (var i = 0; i <= n; i++) {
+        var t = i / n;
+        var x = x1 + dx * t;
+        var z = z1 + dz * t;
+        if (side[4] && z > -0.95 && z < 0.95) continue;
+        posts.push([x, z]);
+      }
+      if (!chain) return;
+      var geo = new THREE.PlaneGeometry(len, Math.max(0.2, height - 0.2));
+      var uv = geo.attributes.uv;
+      for (var u = 0; u < uv.count; u++) uv.setXY(u, uv.getX(u) * len / 0.22, uv.getY(u) * height / 0.22);
+      var plane = new THREE.Mesh(geo, wireMat);
+      plane.position.set((x1 + x2) / 2, height * 0.52, (z1 + z2) / 2);
+      plane.rotation.y = Math.atan2(dz, dx);
+      surroundGroup.add(plane);
+    });
+    if (!chain) {
+      sides.forEach(function (side) {
+        var x1 = side[0], z1 = side[1], x2 = side[2], z2 = side[3];
+        var dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+        var rails = side[4] ? [[0.18, 0.34], [0.82, 0.34]] : [[0.5, 1]];
+        rails.forEach(function (rail) {
+          var mesh = new THREE.Mesh(UNIT, mat);
+          mesh.scale.set(0.035, 0.045, Math.max(0.2, len * rail[1] - (side[4] ? 0.2 : 0)));
+          mesh.rotation.y = Math.atan2(dx, dz);
+          mesh.position.set(x1 + dx * rail[0], height * 0.62, z1 + dz * rail[0]);
+          surroundGroup.add(mesh);
+        });
+      });
+    }
+    addPosts(posts, height, chain ? 0.045 : 0.035, mat);
+    if (!gate) return;
+    [-1, 1].forEach(function (dir) {
+      var leaf = new THREE.Mesh(UNIT, mat);
+      leaf.scale.set(0.04, height * 0.92, 0.9);
+      leaf.position.set(hw - 0.22, height * 0.46, dir * 0.48);
+      leaf.rotation.y = dir * 0.45;
+      surroundGroup.add(leaf);
+    });
+  }
+
+  function addLights(W, L, count) {
+    var ox = W / 2 + 0.85;
+    var oz = L / 2 + 0.85;
+    var spots = [[ox, oz], [-ox, oz], [ox, -oz], [-ox, -oz]];
+    if (count === 6) spots.push([ox, 0], [-ox, 0]);
+    var poleMat = postBlack;
+    spots.forEach(function (p) {
+      var pole = new THREE.Mesh(CYL, poleMat);
+      pole.scale.set(0.07, 10, 0.07);
+      pole.position.set(p[0], 5, p[1]);
+      var head = new THREE.Mesh(UNIT, lampMat);
+      head.scale.set(0.7, 0.16, 0.36);
+      head.position.set(p[0], 10.05, p[1]);
+      surroundGroup.add(pole, head);
+    });
+  }
+
+  function addBenches(W, L) {
+    var x = -W / 2 - 0.55;
+    var count = L > 28 ? 4 : 3;
+    for (var i = 0; i < count; i++) {
+      var z = (i - (count - 1) / 2) * Math.min(6, L / count);
+      var seat = new THREE.Mesh(UNIT, benchMat);
+      seat.scale.set(0.42, 0.08, 1.8);
+      seat.position.set(x, 0.48, z);
+      var legMat = postBlack;
+      [-0.7, 0.7].forEach(function (dz) {
+        var leg = new THREE.Mesh(UNIT, legMat);
+        leg.scale.set(0.36, 0.42, 0.08);
+        leg.position.set(x, 0.21, z + dz);
+        surroundGroup.add(leg);
+      });
+      surroundGroup.add(seat);
+    }
+  }
+
+  function buildSurround(size) {
+    empty(surroundGroup);
+    var s = state.surround;
+    ground.material.color.copy(s.grass ? srgb("#3e7a46") : floorColour);
+    if (!s.fence && !s.low && !s.lights && !s.benches) return;
+    if (s.fence) addFence(size.W, size.L, -0.06, 3.6, 2.5, postGreen, true, false);
+    if (s.low) addFence(size.W, size.L, s.fence ? -0.36 : -0.05, 1.15, 1.9, postBlack, false, true);
+    if (s.lights) addLights(size.W, size.L, s.lights);
+    if (s.benches) addBenches(size.W, size.L);
+  }
+
+  function tweenTo(mat, hex) {
+    var target = srgb(hex);
+    if (reduceMotion) {
+      mat.color.copy(target);
+      mat.userData.to = null;
+      return;
+    }
+    mat.userData.from = mat.color.clone();
+    mat.userData.to = target;
+    mat.userData.tw = 0;
+  }
+
+  function pushArc(out, cx, cz, r, a0, a1, steps, dash) {
+    for (var i = 0; i < steps; i++) {
+      if (dash && i % 2 === 1) continue;
+      var t0 = a0 + (a1 - a0) * (i / steps);
+      var t1 = a0 + (a1 - a0) * ((i + 1) / steps);
+      out.push([cx + Math.sin(t0) * r, cz + Math.cos(t0) * r, cx + Math.sin(t1) * r, cz + Math.cos(t1) * r]);
+    }
+  }
+
+  function mirrorZ(segs) {
+    var out = segs.slice();
+    segs.forEach(function (s) { out.push([s[0], -s[1], s[2], -s[3]]); });
+    return out;
+  }
+
+  function tennisLines() {
+    var hl = 23.77 / 2;
+    var dw = 10.97 / 2;
+    var sw = 8.23 / 2;
+    var service = 6.4;
+    return [
+      [-dw, hl, dw, hl], [dw, -hl, -dw, -hl],
+      [-dw, -hl, -dw, hl], [dw, -hl, dw, hl],
+      [-sw, -hl, -sw, hl], [sw, -hl, sw, hl],
+      [-sw, service, sw, service], [-sw, -service, sw, -service],
+      [0, -service, 0, service],
+      [0, hl, 0, hl - 0.1], [0, -hl, 0, -hl + 0.1]
+    ];
+  }
+
+  function basketballEnd(sign) {
+    var raw = [];
+    var baseZ = 14;
+    var basketZ = baseZ - 1.575;
+    var ftZ = baseZ - 5.8;
+    var key = 4.9 / 2;
+    raw.push([-key, baseZ, -key, ftZ]);
+    raw.push([key, baseZ, key, ftZ]);
+    raw.push([-key, ftZ, key, ftZ]);
+    pushArc(raw, 0, ftZ, 1.8, Math.PI / 2, Math.PI * 1.5, 22, false);
+    pushArc(raw, 0, ftZ, 1.8, -Math.PI / 2, Math.PI / 2, 14, true);
+    pushArc(raw, 0, basketZ, 1.25, Math.PI / 2, Math.PI * 1.5, 14, false);
+    var side = 6.6;
+    var beta = Math.asin(side / 6.75);
+    pushArc(raw, 0, basketZ, 6.75, Math.PI - beta, Math.PI + beta, 26, false);
+    var dz = Math.sqrt(6.75 * 6.75 - side * side);
+    var zJoin = basketZ - dz;
+    raw.push([-side, baseZ, -side, zJoin]);
+    raw.push([side, baseZ, side, zJoin]);
+    if (sign < 0) {
+      return raw.map(function (s) { return [s[0], -s[1], s[2], -s[3]]; });
+    }
+    return raw;
+  }
+
+  function basketballLines() {
+    var hw = 7.5;
+    var hl = 14;
+    var segs = [
+      [-hw, -hl, hw, -hl], [hw, -hl, hw, hl], [hw, hl, -hw, hl], [-hw, hl, -hw, -hl],
+      [-hw, 0, hw, 0]
+    ];
+    pushArc(segs, 0, 0, 1.8, 0, Math.PI * 2, 36, false);
+    return segs.concat(basketballEnd(1), basketballEnd(-1));
+  }
+
+  function netballLines() {
+    var hl = 30.5 / 2;
+    var hw = 15.25 / 2;
+    var third = 30.5 / 3;
+    var segs = [
+      [-hw, -hl, hw, -hl], [hw, -hl, hw, hl], [hw, hl, -hw, hl], [-hw, hl, -hw, -hl],
+      [-hw, -hl + third, hw, -hl + third],
+      [-hw, -hl + 2 * third, hw, -hl + 2 * third]
+    ];
+    pushArc(segs, 0, 0, 0.45, 0, Math.PI * 2, 20, false);
+    pushArc(segs, 0, hl, 4.9, Math.PI / 2, Math.PI * 1.5, 28, false);
+    pushArc(segs, 0, -hl, 4.9, -Math.PI / 2, Math.PI / 2, 28, false);
+    return segs;
+  }
+
+  function pickleballLines() {
+    return pickleballCourt(0, 0, false);
+  }
+
+  function pickleballCourt(cx, cz, across) {
+    var len = 13.4112;
+    var wid = 6.096;
+    var nvz = 2.1336;
+    var hl = len / 2;
+    var hw = wid / 2;
+    var segs = across ? [
+      [-hl, -hw, hl, -hw], [hl, -hw, hl, hw], [hl, hw, -hl, hw], [-hl, hw, -hl, -hw],
+      [nvz, -hw, nvz, hw], [-nvz, -hw, -nvz, hw],
+      [nvz, 0, hl, 0], [-nvz, 0, -hl, 0]
+    ] : [
+      [-hw, -hl, hw, -hl], [hw, -hl, hw, hl], [hw, hl, -hw, hl], [-hw, hl, -hw, -hl],
+      [-hw, nvz, hw, nvz], [-hw, -nvz, hw, -nvz],
+      [0, nvz, 0, hl], [0, -nvz, 0, -hl]
+    ];
+    if (!cx && !cz) return segs;
+    return segs.map(function (s) { return [s[0] + cx, s[1] + cz, s[2] + cx, s[3] + cz]; });
+  }
+
+  function pbTwo() {
+    return state.pbLayout === "two" && state.sports.pickleball && (state.sports.basketball || state.sports.netball);
+  }
+
+  function pbPair() {
+    var gap = 1;
+    var wid = 6.096;
+    var len = 13.4112;
+    var center = wid / 2 + gap / 2;
+    var halfX = len / 2;
+    var halfZ = wid + gap / 2;
+    var hosts = [];
+    if (state.sports.basketball) hosts.push({ name: "basketball", hw: 7.5, hl: 14 });
+    if (state.sports.netball) hosts.push({ name: "netball", hw: 7.625, hl: 15.25 });
+    var fits = hosts.every(function (h) { return halfX <= h.hw + 0.02 && halfZ <= h.hl + 0.02; });
+    return { gap: gap, centers: [center, -center], halfX: halfX, halfZ: halfZ, hosts: hosts, fits: fits };
+  }
+
+  var LINE_BUILDERS = {
+    tennis: tennisLines,
+    basketball: basketballLines,
+    netball: netballLines,
+    pickleball: pickleballLines
+  };
+
+  function addSegs(group, mat, segs, y, width, zone) {
+    segs.forEach(function (s) {
+      var dx = s[2] - s[0], dz = s[3] - s[1];
+      var len = Math.hypot(dx, dz);
+      if (len < 0.02) return;
+      var m = new THREE.Mesh(UNIT, mat);
+      m.scale.set(width, 0.001, len);
+      m.position.set((s[0] + s[2]) / 2, y, (s[1] + s[3]) / 2);
+      m.rotation.y = Math.atan2(dx, dz);
+      m.renderOrder = mat.userData.layer || 0;
+      m.receiveShadow = true;
+      m.userData.zone = zone;
+      group.add(m);
+    });
+  }
+
+  function makeNet(span, hEdge, hMid) {
+    var sx = 22;
+    var positions = [];
+    var uvs = [];
+    var index = [];
+    for (var i = 0; i <= sx; i++) {
+      var t = i / sx;
+      var x = (t - 0.5) * span;
+      var edge = Math.abs(t - 0.5) * 2;
+      var h = hMid + (hEdge - hMid) * Math.pow(edge, 1.55);
+      positions.push(x, 0.02, 0, x, h, 0);
+      uvs.push(t, 0, t, 1);
+    }
+    for (var j = 0; j < sx; j++) {
+      var a = j * 2;
+      index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(index);
+    geo.computeVertexNormals();
+    var mesh = new THREE.Mesh(geo, netMat);
+    mesh.castShadow = false;
+    return mesh;
+  }
+
+  function pole(radius, height, mat) {
+    var m = new THREE.Mesh(CYL, mat);
+    m.scale.set(radius, height, radius);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  }
+
+  function hoopNet(radius, drop) {
+    var pts = [];
+    var hangs = 10;
+    for (var i = 0; i < hangs; i++) {
+      var a = (i / hangs) * Math.PI * 2;
+      var a2 = ((i + 1) / hangs) * Math.PI * 2;
+      var x = Math.cos(a) * radius;
+      var z = Math.sin(a) * radius;
+      var x2 = Math.cos(a2) * radius;
+      var z2 = Math.sin(a2) * radius;
+      pts.push(x, 0, z, x * 0.42, -drop, z * 0.42);
+      pts.push(x * 0.72, -drop * 0.42, z * 0.72, x2 * 0.72, -drop * 0.42, z2 * 0.72);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    return new THREE.LineSegments(geo, lineWhite);
+  }
+
+  function makeHoop(sign, playL) {
+    var g = new THREE.Group();
+    var baseZ = sign * playL / 2;
+    var poleZ = baseZ + sign * 0.78;
+    var faceZ = baseZ - sign * 1.2;
+    var boardZ = faceZ + sign * 0.035;
+    var rimZ = baseZ - sign * 1.575;
+    var p = pole(0.07, 3.62, metalMat);
+    p.position.set(0, 1.81, poleZ);
+    var base = new THREE.Mesh(UNIT, metalMat);
+    base.scale.set(0.42, 0.045, 0.42);
+    base.position.set(0, 0.022, poleZ);
+    base.castShadow = true;
+    var board = new THREE.Mesh(UNIT, boardBody);
+    board.scale.set(1.8, 1.05, 0.05);
+    board.position.set(0, 3.425, boardZ);
+    board.castShadow = true;
+    var face = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.05), boardFaceMat);
+    face.position.set(0, 3.425, faceZ);
+    face.rotation.y = sign > 0 ? Math.PI : 0;
+    var armLen = Math.abs(poleZ - (boardZ + sign * 0.03));
+    var arm = new THREE.Mesh(UNIT, metalMat);
+    arm.scale.set(0.08, 0.07, armLen);
+    arm.position.set(0, 3.5, (poleZ + boardZ) / 2);
+    arm.castShadow = true;
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.011, 8, 28), rimMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.set(0, 3.05, rimZ);
+    rim.castShadow = true;
+    var net = hoopNet(0.215, 0.4);
+    net.position.set(0, 3.05, rimZ);
+    g.add(p, base, board, face, arm, rim, net);
+    return g;
+  }
+
+  /* Combo tower, metres. Both courts are centred on the slab.
+     Post centre is 0.15 m behind the netball goal line (±15.25), at ±15.40.
+     Basketball end line is at ±14. The head is a sleeve on that post.
+     Basketball arm is on one side: face at 2.60 m (1.20 m inside the end line),
+     ring plumb at 2.975 m (1.575 m inside the end line).
+     Netball ring is on the opposite side of the same sleeve, on a 0.15 m stem,
+     so a 180° turn brings it onto the court centreline. */
+  function comboMetrics() {
+    var post = 30.5 / 2 + 0.15;
+    var face = 28 / 2 - 1.2;
+    var ring = 28 / 2 - 1.575;
+    return { post: post, face: face, ring: ring, outreach: post - face, ringReach: post - ring };
+  }
+
+  var comboHeads = [];
+
+  function makeComboTower(sign) {
+    var m = comboMetrics();
+    var g = new THREE.Group();
+    var postZ = sign * m.post;
+    var postR = 0.07;
+    var postH = 3.92;
+    var post = pole(postR, postH, metalMat);
+    post.position.set(0, postH / 2, postZ);
+    var base = new THREE.Mesh(UNIT, metalMat);
+    base.scale.set(0.5, 0.05, 0.5);
+    base.position.set(0, 0.025, postZ);
+    base.castShadow = true;
+    var cap = new THREE.Mesh(CYL, metalMat);
+    cap.scale.set(postR * 1.2, 0.045, postR * 1.2);
+    cap.position.set(0, postH + 0.02, postZ);
+    g.add(post, base, cap);
+
+    var head = new THREE.Group();
+    head.position.set(0, 0, postZ);
+    var collarR = 0.118;
+    var collar = new THREE.Mesh(CYL, metalMat);
+    collar.scale.set(collarR, 0.86, collarR);
+    collar.position.set(0, 3.28, 0);
+    collar.castShadow = true;
+    head.add(collar);
+
+    var outreach = m.outreach;
+    var armY = 3.52;
+    var armStart = collarR + 0.015;
+    var armLen = (outreach - 0.05) - armStart;
+    var arm = new THREE.Mesh(UNIT, metalMat);
+    arm.scale.set(armLen, 0.08, 0.09);
+    arm.position.set(armStart + armLen / 2, armY, 0);
+    arm.castShadow = true;
+    var board = new THREE.Mesh(UNIT, boardBody);
+    board.scale.set(0.05, 1.05, 1.8);
+    board.position.set(outreach - 0.025, 3.425, 0);
+    board.castShadow = true;
+    var face = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.05), boardFaceMat);
+    face.position.set(outreach + 0.002, 3.425, 0);
+    face.rotation.y = Math.PI / 2;
+    var rimX = outreach + 0.375;
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.011, 8, 28), rimMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.set(rimX, 3.05, 0);
+    rim.castShadow = true;
+    var net = hoopNet(0.215, 0.4);
+    net.position.set(rimX, 3.05, 0);
+    var link = new THREE.Mesh(UNIT, rimMat);
+    link.scale.set(0.36, 0.02, 0.02);
+    link.position.set(outreach + 0.18, 3.05, 0);
+    head.add(arm, board, face, rim, net, link);
+
+    var nbY = 3.05;
+    var nbR = 0.19;
+    var stem = 0.15;
+    var ringCentre = -(collarR + stem + nbR);
+    var flange = new THREE.Mesh(UNIT, metalMat);
+    flange.scale.set(0.028, 0.18, 0.18);
+    flange.position.set(-(collarR + 0.012), nbY, 0);
+    flange.castShadow = true;
+    var stemMesh = new THREE.Mesh(UNIT, metalMat);
+    stemMesh.scale.set(stem, 0.036, 0.036);
+    stemMesh.position.set(-(collarR + stem / 2), nbY, 0);
+    stemMesh.castShadow = true;
+    var nbRim = new THREE.Mesh(new THREE.TorusGeometry(nbR, 0.008, 8, 24), rimMat);
+    nbRim.rotation.x = Math.PI / 2;
+    nbRim.position.set(ringCentre, nbY, 0);
+    nbRim.castShadow = true;
+    var nbNet = hoopNet(0.175, 0.28);
+    nbNet.position.set(ringCentre, nbY, 0);
+    head.add(flange, stemMesh, nbRim, nbNet);
+    [[-0.055, -0.055], [-0.055, 0.055], [0.055, -0.055], [0.055, 0.055]].forEach(function (p) {
+      var bolt = new THREE.Mesh(CYL, metalMat);
+      bolt.scale.set(0.014, 0.014, 0.014);
+      bolt.rotation.z = Math.PI / 2;
+      bolt.position.set(-(collarR + 0.03), nbY + p[0], p[1]);
+      head.add(bolt);
+    });
+
+    var basketRot = sign > 0 ? Math.PI / 2 : -Math.PI / 2;
+    var netballRot = basketRot + Math.PI;
+    head.rotation.y = state.towerMode === "netball" ? netballRot : basketRot;
+    g.add(head);
+    comboHeads.push({ head: head, basketRot: basketRot, netballRot: netballRot });
+    return g;
+  }
+
+  function makeNetballGoal(sign, playL) {
+    var g = new THREE.Group();
+    var z = sign * playL / 2;
+    var post = pole(0.042, 3.05, postWhite);
+    post.position.set(0, 1.525, z);
+    var ringZ = z - sign * 0.34;
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.008, 8, 24), rimMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.set(0, 3.05, ringZ);
+    rim.castShadow = true;
+    var net = hoopNet(0.175, 0.28);
+    net.position.set(0, 3.05, ringZ);
+    g.add(post, rim, net);
+    return g;
+  }
+
+  function makeCourtNet(postX, hEdge, hMid) {
+    var g = new THREE.Group();
+    var span = postX * 2;
+    [-1, 1].forEach(function (side) {
+      var p = pole(0.055, hEdge, postDark);
+      p.position.set(side * postX, hEdge / 2, 0);
+      var cap = new THREE.Mesh(UNIT, postDark);
+      cap.scale.set(0.14, 0.03, 0.14);
+      cap.position.set(side * postX, hEdge + 0.015, 0);
+      g.add(p, cap);
+    });
+    g.add(makeNet(span, hEdge, hMid));
+    var strap = new THREE.Mesh(UNIT, strapMat);
+    strap.scale.set(0.05, hMid, 0.012);
+    strap.position.set(0, hMid / 2 + 0.01, 0.012);
+    var pin = new THREE.Mesh(CYL, strapMat);
+    pin.scale.set(0.018, 0.07, 0.018);
+    pin.position.set(0, 0.035, 0.02);
+    g.add(strap, pin);
+    return g;
+  }
+
+  function makePortableNet(cx, cz, span, hEdge, hMid) {
+    var g = new THREE.Group();
+    g.position.set(cx, 0, cz);
+    g.rotation.y = Math.PI / 2;
+    [-1, 1].forEach(function (side) {
+      var p = pole(0.04, hEdge, postDark);
+      p.position.set(side * span / 2, hEdge / 2, 0);
+      var foot = new THREE.Mesh(UNIT, postDark);
+      foot.scale.set(0.22, 0.03, 0.12);
+      foot.position.set(side * span / 2, 0.015, 0);
+      g.add(p, foot);
+    });
+    g.add(makeNet(span, hEdge, hMid));
+    return g;
+  }
+
+  function selectedIds() {
+    return SPORT_IDS.filter(function (id) { return state.sports[id]; });
+  }
+
+  function courtSize() {
+    var ids = selectedIds();
+    if (!ids.length) {
+      return { L: 23.77 + 12.8, W: 10.97 + 7.32, playL: 0, playW: 0 };
+    }
+    var L = 0, W = 0, playL = 0, playW = 0;
+    ids.forEach(function (id) {
+      var s = SPORTS[id];
+      L = Math.max(L, s.playL + s.runBack * 2);
+      W = Math.max(W, s.playW + s.runSide * 2);
+      playL = Math.max(playL, s.playL);
+      playW = Math.max(playW, s.playW);
+    });
+    return { L: L, W: W, playL: playL, playW: playW };
+  }
+
+  var currentSpan = 30;
+
+  function layout() {
+    var size = courtSize();
+    empty(slabGroup);
+    empty(lineGroup);
+    empty(equipGroup);
+
+    concreteMap.repeat.set(Math.max(2, size.W / 4), Math.max(2, size.L / 4));
+    var slab = new THREE.Mesh(new THREE.BoxGeometry(size.W, 0.22, size.L), concreteMat);
+    slab.position.y = -0.11;
+    slab.castShadow = true;
+    slab.receiveShadow = true;
+    slabGroup.add(slab);
+
+    var outer = new THREE.Mesh(new THREE.PlaneGeometry(size.W, size.L), outerMat);
+    outer.rotation.x = -Math.PI / 2;
+    outer.position.y = 0.002;
+    outer.renderOrder = 1;
+    outer.receiveShadow = true;
+    outer.userData.zone = "outer";
+    slabGroup.add(outer);
+
+    if (size.playL > 0) {
+      var inner = new THREE.Mesh(new THREE.PlaneGeometry(size.playW, size.playL), innerMat);
+      inner.rotation.x = -Math.PI / 2;
+      inner.position.y = 0.004;
+      inner.renderOrder = 2;
+      inner.receiveShadow = true;
+      inner.userData.zone = "inner";
+      slabGroup.add(inner);
+    }
+
+    if (state.sports.basketball) {
+      [1, -1].forEach(function (sign) {
+        var halfW = 2.45;
+        var baseY = -sign * 14;
+        var ftY = -sign * 8.2;
+        var keyShape = new THREE.Shape();
+        keyShape.moveTo(-halfW, baseY);
+        keyShape.lineTo(-halfW, ftY);
+        keyShape.lineTo(-1.8, ftY);
+        if (sign > 0) keyShape.absarc(0, ftY, 1.8, Math.PI, 0, true);
+        else keyShape.absarc(0, ftY, 1.8, Math.PI, Math.PI * 2, false);
+        keyShape.lineTo(halfW, ftY);
+        keyShape.lineTo(halfW, baseY);
+        keyShape.closePath();
+        var key = new THREE.Mesh(new THREE.ShapeGeometry(keyShape, 24), keyMat);
+        key.rotation.x = -Math.PI / 2;
+        key.position.y = 0.008;
+        key.renderOrder = 4;
+        key.receiveShadow = true;
+        key.userData.zone = "keys";
+        slabGroup.add(key);
+      });
+      var circle = new THREE.Mesh(new THREE.CircleGeometry(1.8, 40), keyMat);
+      circle.rotation.x = -Math.PI / 2;
+      circle.position.y = 0.008;
+      circle.renderOrder = 4;
+      circle.receiveShadow = true;
+      circle.userData.zone = "keys";
+      slabGroup.add(circle);
+    }
+    if (state.sports.netball) {
+      [1, -1].forEach(function (sign) {
+        var goalShape = new THREE.Shape();
+        if (sign > 0) goalShape.absarc(0, 0, 4.9, 0, Math.PI, false);
+        else goalShape.absarc(0, 0, 4.9, Math.PI, Math.PI * 2, false);
+        goalShape.closePath();
+        var goal = new THREE.Mesh(new THREE.ShapeGeometry(goalShape, 28), goalMat);
+        goal.rotation.x = -Math.PI / 2;
+        goal.position.set(0, 0.006, sign * 15.25);
+        goal.renderOrder = 3;
+        goal.receiveShadow = true;
+        goal.userData.zone = "goals";
+        slabGroup.add(goal);
+      });
+    }
+    if (state.sports.pickleball) {
+      var zoneW = 6.096;
+      var zoneD = 2.1336;
+      if (pbTwo()) {
+        pbPair().centers.forEach(function (cz) {
+          [1, -1].forEach(function (sign) {
+            var zone = new THREE.Mesh(new THREE.PlaneGeometry(zoneD, zoneW), kitchenMat);
+            zone.rotation.x = -Math.PI / 2;
+            zone.position.set(sign * (zoneD / 2), 0.01, cz);
+            zone.renderOrder = 5;
+            zone.receiveShadow = true;
+            zone.userData.zone = "kitchen";
+            slabGroup.add(zone);
+          });
+        });
+      } else {
+        [1, -1].forEach(function (sign) {
+          var zone = new THREE.Mesh(new THREE.PlaneGeometry(zoneW, zoneD), kitchenMat);
+          zone.rotation.x = -Math.PI / 2;
+          zone.position.set(0, 0.01, sign * (zoneD / 2));
+          zone.renderOrder = 5;
+          zone.receiveShadow = true;
+          zone.userData.zone = "kitchen";
+          slabGroup.add(zone);
+        });
+      }
+    }
+
+    var yBase = { netball: 0.012, tennis: 0.014, pickleball: 0.016, basketball: 0.018 };
+    selectedIds().forEach(function (id) {
+      if (id === "pickleball" && pbTwo()) return;
+      addSegs(lineGroup, lineMats[id], LINE_BUILDERS[id](), yBase[id], SPORTS[id].line, "line:" + id);
+    });
+    if (pbTwo()) {
+      pbPair().centers.forEach(function (cz) {
+        addSegs(lineGroup, lineMats.pickleball, pickleballCourt(0, cz, true), yBase.pickleball, SPORTS.pickleball.line, "line:pickleball");
+      });
+    }
+
+    var showTennisNet = state.sports.tennis && state.equip.tennis;
+    var showPickleNet = state.sports.pickleball && state.equip.pickleball && !showTennisNet && !pbTwo();
+    var showTwoNets = pbTwo() && state.equip.pickleball;
+    if (showTennisNet) {
+      equipGroup.add(makeCourtNet(10.97 / 2 + 0.914, 1.07, 0.914));
+    }
+    if (showPickleNet) {
+      equipGroup.add(makeCourtNet(6.096 / 2 + 0.34, 0.914, 0.864));
+    }
+    if (showTwoNets) {
+      pbPair().centers.forEach(function (cz) {
+        equipGroup.add(makePortableNet(0, cz, 6.596, 0.914, 0.864));
+      });
+    }
+    comboHeads = [];
+    var bothEnds = state.sports.basketball && state.sports.netball;
+    var showCombo = bothEnds && state.equip.basketball && state.equip.netball;
+    if (showCombo) {
+      equipGroup.add(makeComboTower(1));
+      equipGroup.add(makeComboTower(-1));
+    } else {
+      if (state.sports.basketball && state.equip.basketball) {
+        equipGroup.add(makeHoop(1, 28));
+        equipGroup.add(makeHoop(-1, 28));
+      }
+      if (state.sports.netball && state.equip.netball) {
+        equipGroup.add(makeNetballGoal(1, 30.5));
+        equipGroup.add(makeNetballGoal(-1, 30.5));
+      }
+    }
+    updateComboUi();
+    updatePbUi();
+
+    var span = Math.max(size.L, size.W, 16);
+    currentSpan = span;
+    controls.minDistance = Math.max(8, span * 0.28);
+    controls.maxDistance = span * 2.8;
+    var shadow = span * 0.72;
+    sun.shadow.camera.left = -shadow;
+    sun.shadow.camera.right = shadow;
+    sun.shadow.camera.top = shadow;
+    sun.shadow.camera.bottom = -shadow;
+    sun.shadow.camera.near = 2;
+    sun.shadow.camera.far = span * 3;
+    sun.shadow.camera.updateProjectionMatrix();
+    contact.scale.set(size.W * 1.35, size.L * 1.35, 1);
+    buildSurround(size);
+
+    var ids = selectedIds();
+    var names = ids.length ? ids.map(function (id) { return SPORTS[id].label; }).join(" + ") : "No sport selected";
+    sizeLabel.textContent = names + " · " + size.W.toFixed(1) + " × " + size.L.toFixed(1) + " m including run-off";
+
+    var note = document.getElementById("equip-note");
+    if (showTwoNets && showTennisNet) {
+      note.textContent = "The tennis net stays on the main court. Each pickleball court has its own net.";
+    } else if (state.sports.tennis && state.sports.pickleball && state.equip.tennis && !pbTwo()) {
+      note.textContent = "The tennis net is used where it overlaps the pickleball net. Turn tennis equipment off to show the pickleball net.";
+    } else if (!ids.length) {
+      note.textContent = "Select a sport to mark the court.";
+    } else {
+      note.textContent = "";
+    }
+  }
+
+  function viewVector(mode) {
+    var span = currentSpan;
+    if (mode === "top") {
+      var rt = span * 1.2;
+      var ph = 0.2;
+      return new THREE.Vector3(0, Math.cos(ph) * rt, Math.sin(ph) * rt);
+    }
+    var r = span * 0.98;
+    var phi = 0.98;
+    var theta = 0.78;
+    return new THREE.Vector3(
+      Math.sin(phi) * Math.sin(theta) * r,
+      Math.cos(phi) * r,
+      Math.sin(phi) * Math.cos(theta) * r
+    );
+  }
+
+  var camAnim = null;
+  function flyTo(pos) {
+    if (reduceMotion) {
+      camera.position.copy(pos);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      return;
+    }
+    camAnim = {
+      from: camera.position.clone(),
+      to: pos.clone(),
+      fromT: controls.target.clone(),
+      toT: new THREE.Vector3(0, 0, 0),
+      t0: performance.now(),
+      dur: 680
+    };
+  }
+
+  var pointerDown = null;
+  renderer.domElement.addEventListener("pointerdown", function (event) {
+    camAnim = null;
+    pointerDown = { x: event.clientX, y: event.clientY };
+  });
+  var zoneRay = new THREE.Raycaster();
+  var zonePointer = new THREE.Vector2();
+  renderer.domElement.addEventListener("pointerup", function (event) {
+    var down = pointerDown;
+    pointerDown = null;
+    if (!down) return;
+    var dx = event.clientX - down.x;
+    var dy = event.clientY - down.y;
+    if (dx * dx + dy * dy > 25) return;
+    var rect = renderer.domElement.getBoundingClientRect();
+    zonePointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    zonePointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    zoneRay.setFromCamera(zonePointer, camera);
+    var hits = zoneRay.intersectObjects(court.children, true);
+    for (var i = 0; i < hits.length; i++) {
+      var zone = hits[i].object.userData && hits[i].object.userData.zone;
+      if (zone) {
+        setZone(zone);
+        break;
+      }
+    }
+  });
+
+  function paintColours() {
+    tweenTo(innerMat, state.colours.inner);
+    tweenTo(outerMat, state.colours.outer);
+    tweenTo(kitchenMat, state.colours.kitchen);
+    tweenTo(keyMat, state.colours.keys);
+    tweenTo(goalMat, state.colours.goals);
+    SPORT_IDS.forEach(function (id) { tweenTo(lineMats[id], state.colours.lines[id]); });
+  }
+
+  function updateComboUi() {
+    var both = state.sports.basketball && state.sports.netball;
+    var box = document.getElementById("combo");
+    box.hidden = !both;
+    box.querySelectorAll("button").forEach(function (b) {
+      var on = b.getAttribute("data-tower") === state.towerMode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var metrics = comboMetrics();
+    var text = "Outreach " + metrics.outreach.toFixed(2) + " m from the post centre to the backboard face. The basketball ring centre is " + metrics.ringReach.toFixed(3) + " m from the post, 1.575 m inside the basketball end line. The head turns 180°: the netball ring is on the opposite side of the sleeve, on a 0.15 m stem.";
+    var note = document.getElementById("outreach");
+    note.textContent = both ? ("Outreach " + metrics.outreach.toFixed(2) + " m to the backboard face.") : "";
+    note.title = text;
+    box.title = text;
+    box.querySelectorAll("button").forEach(function (b) { b.title = text; });
+  }
+
+  function updatePbUi() {
+    var show = state.sports.pickleball && (state.sports.basketball || state.sports.netball);
+    var box = document.getElementById("pb-layout");
+    box.hidden = !show;
+    box.querySelectorAll("button").forEach(function (b) {
+      var on = b.getAttribute("data-pb") === state.pbLayout;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var note = document.getElementById("pb-note");
+    if (!show || state.pbLayout !== "two") {
+      note.textContent = "";
+      return;
+    }
+    var pair = pbPair();
+    var names = pair.hosts.map(function (h) { return h.name; }).join(" and ");
+    note.textContent = pair.fits
+      ? "Two courts across, 1.0 m apart. Both fit inside the " + names + " playing lines."
+      : "Two courts across, 1.0 m apart. They extend outside the " + names + " playing lines.";
+  }
+
+  function swatchButton(row, activeHex, onPick) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sw";
+    var tip = row[0] + (row[1] ? " · " + row[1] : "") + " · " + row[2];
+    btn.setAttribute("aria-label", tip);
+    btn.title = tip;
+    var on = row[2].toLowerCase() === activeHex.toLowerCase();
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.innerHTML = "<i style=\"background:" + row[2] + "\"></i><em>" + row[0] + "</em><small>" + (row[1] || " ") + "</small>";
+    btn.addEventListener("click", function () { onPick(row[2]); });
+    return btn;
+  }
+
+  function zoneChoices() {
+    var surfaces = surfaceRows(state.brand);
+    var list = [
+      { id: "inner", label: "Inner playing area", color: state.colours.inner, rows: surfaces },
+      { id: "outer", label: "Outer run-off", color: state.colours.outer, rows: surfaces }
+    ];
+    if (state.sports.basketball) {
+      list.push({ id: "keys", label: "Keys + centre circle", color: state.colours.keys, rows: surfaces, tip: "Lane, free-throw semicircle and centre circle" });
+    }
+    if (state.sports.netball) {
+      list.push({ id: "goals", label: "Goal circles", color: state.colours.goals, rows: surfaces });
+    }
+    if (state.sports.pickleball) {
+      list.push({ id: "kitchen", label: "Kitchen", color: state.colours.kitchen, rows: surfaces, tip: "Kitchen (non-volley zone)" });
+    }
+    selectedIds().forEach(function (id) {
+      list.push({
+        id: "line:" + id,
+        label: SPORTS[id].label + " lines",
+        color: state.colours.lines[id],
+        rows: LINE_COLOURS[state.brand]
+      });
+    });
+    return list;
+  }
+
+  function applyZoneColour(id, hex) {
+    if (id === "inner") {
+      state.colours.inner = hex;
+      tweenTo(innerMat, hex);
+      if (state.linkKitchen) {
+        state.colours.kitchen = hex;
+        tweenTo(kitchenMat, hex);
+      }
+      if (state.linkKeys) {
+        state.colours.keys = hex;
+        tweenTo(keyMat, hex);
+      }
+      if (state.linkGoals) {
+        state.colours.goals = hex;
+        tweenTo(goalMat, hex);
+      }
+    } else if (id === "outer") {
+      state.colours.outer = hex;
+      tweenTo(outerMat, hex);
+    } else if (id === "keys") {
+      state.linkKeys = false;
+      state.colours.keys = hex;
+      tweenTo(keyMat, hex);
+    } else if (id === "kitchen") {
+      state.linkKitchen = false;
+      state.colours.kitchen = hex;
+      tweenTo(kitchenMat, hex);
+    } else if (id === "goals") {
+      state.linkGoals = false;
+      state.colours.goals = hex;
+      tweenTo(goalMat, hex);
+    } else if (id.indexOf("line:") === 0) {
+      var sport = id.slice(5);
+      state.colours.lines[sport] = hex;
+      tweenTo(lineMats[sport], hex);
+      renderSports();
+    }
+    renderPickers();
+  }
+
+  function setZone(id) {
+    var choices = zoneChoices();
+    var found = false;
+    for (var i = 0; i < choices.length; i++) if (choices[i].id === id) found = true;
+    state.zone = found ? id : "inner";
+    renderPickers();
+  }
+
+  function renderPickers() {
+    var host = document.getElementById("pickers");
+    host.innerHTML = "";
+    var choices = zoneChoices();
+    var current = null;
+    for (var i = 0; i < choices.length; i++) if (choices[i].id === state.zone) current = choices[i];
+    if (!current) {
+      state.zone = "inner";
+      current = choices[0];
+    }
+    var chips = document.createElement("div");
+    chips.className = "zones";
+    chips.setAttribute("role", "tablist");
+    chips.setAttribute("aria-label", "Court zones");
+    choices.forEach(function (zone) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zone" + (zone.id === state.zone ? " on" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", zone.id === state.zone ? "true" : "false");
+      btn.title = zone.tip || zone.label;
+      btn.innerHTML = "<span class=\"dot\" style=\"background:" + zone.color + "\"></span>" + zone.label;
+      btn.addEventListener("click", function () { setZone(zone.id); });
+      btn.addEventListener("mouseenter", function () { state.hoverZone = zone.id; });
+      btn.addEventListener("mouseleave", function () { if (state.hoverZone === zone.id) state.hoverZone = ""; });
+      chips.appendChild(btn);
+    });
+    host.appendChild(chips);
+    var heading = document.createElement("h3");
+    heading.textContent = current.tip || current.label;
+    host.appendChild(heading);
+    var grid = document.createElement("div");
+    grid.className = "grid";
+    var active = current.color;
+    current.rows.forEach(function (row) {
+      grid.appendChild(swatchButton(row, active, function (hex) { applyZoneColour(current.id, hex); }));
+    });
+    host.appendChild(grid);
+    updateSummary();
+  }
+
+  function colourLabel(hex) {
+    var lists = surfaceRows(state.brand).concat(LINE_COLOURS[state.brand]);
+    var want = String(hex || "").toLowerCase();
+    for (var i = 0; i < lists.length; i++) {
+      if (String(lists[i][2]).toLowerCase() === want) return lists[i][0];
+    }
+    return hex || "";
+  }
+
+  function updateSummary() {
+    var host = document.getElementById("summary");
+    if (!host) return;
+    var parts = [state.brand === "greenset" ? "GreenSet" : "Mapei"];
+    zoneChoices().forEach(function (zone) {
+      parts.push(zone.label + ": " + colourLabel(zone.color));
+    });
+    host.textContent = parts.join(" · ");
+  }
+
+  function renderSports() {
+    var host = document.getElementById("sports");
+    host.innerHTML = "";
+    SPORT_IDS.forEach(function (id) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (state.sports[id] ? " on" : "");
+      b.setAttribute("aria-pressed", state.sports[id] ? "true" : "false");
+      b.innerHTML = "<span class=\"dot\" style=\"background:" + state.colours.lines[id] + "\"></span>" + SPORTS[id].label;
+      b.addEventListener("click", function () {
+        state.sports[id] = !state.sports[id];
+        if (state.sports[id]) state.equip[id] = true;
+        layout();
+        renderSports();
+        renderEquip();
+        renderPickers();
+        flyTo(viewVector("default"));
+      });
+      host.appendChild(b);
+    });
+  }
+
+  function renderEquip() {
+    var host = document.getElementById("equip");
+    host.innerHTML = "";
+    selectedIds().forEach(function (id) {
+      var label = document.createElement("label");
+      label.className = "chk";
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = !!state.equip[id];
+      input.addEventListener("change", function () {
+        state.equip[id] = input.checked;
+        layout();
+      });
+      var text = document.createElement("span");
+      text.textContent = SPORTS[id].label + " equipment";
+      label.appendChild(input);
+      label.appendChild(text);
+      host.appendChild(label);
+    });
+  }
+
+  document.querySelectorAll(".brand button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var brand = btn.getAttribute("data-brand");
+      if (brand === state.brand) return;
+      state.brand = brand;
+      document.querySelectorAll(".brand button").forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      applyDefaults(brand);
+      paintColours();
+      renderSports();
+      renderPickers();
+    });
+  });
+
+  document.getElementById("pb-layout").addEventListener("click", function (event) {
+    var btn = event.target.closest("button");
+    if (!btn) return;
+    var mode = btn.getAttribute("data-pb");
+    if (!mode || mode === state.pbLayout) return;
+    state.pbLayout = mode;
+    layout();
+    renderPickers();
+  });
+
+  document.getElementById("combo").addEventListener("click", function (event) {
+    var btn = event.target.closest("button");
+    if (!btn) return;
+    var mode = btn.getAttribute("data-tower");
+    if (!mode || mode === state.towerMode) return;
+    state.towerMode = mode;
+    updateComboUi();
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", function () { flyTo(viewVector("default")); });
+  document.getElementById("btn-top").addEventListener("click", function () { flyTo(viewVector("top")); });
+  document.getElementById("btn-full").addEventListener("click", function () {
+    root.classList.add("is-full");
+    document.getElementById("btn-back").hidden = false;
+    requestAnimationFrame(resize);
+  });
+  document.getElementById("btn-back").addEventListener("click", function () {
+    root.classList.remove("is-full");
+    this.hidden = true;
+    requestAnimationFrame(resize);
+  });
+  document.getElementById("btn-save-float").addEventListener("click", function () {
+    document.getElementById("btn-save").click();
+  });
+  document.querySelectorAll(".tabs button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var tab = btn.getAttribute("data-tab");
+      document.querySelectorAll(".tabs button").forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.querySelectorAll(".pane").forEach(function (pane) {
+        pane.classList.toggle("active", pane.getAttribute("data-pane") === tab);
+      });
+    });
+  });
+  window.addEventListener("keydown", function (event) {
+    var tag = (event.target && event.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || (event.target && event.target.isContentEditable)) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    var key = String(event.key || "").toLowerCase();
+    if (key === "r") document.getElementById("btn-reset").click();
+    else if (key === "t") document.getElementById("btn-top").click();
+    else if (key === "s") document.getElementById("btn-save").click();
+  });
+
+  var saveUrl = "";
+  function canvasBlob(canvas) {
+    var data = canvas.toDataURL("image/png");
+    var raw = atob(data.slice(data.indexOf(",") + 1));
+    var bytes = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    return new Blob([bytes], { type: "image/png" });
+  }
+  document.getElementById("btn-save").addEventListener("click", function () {
+    renderer.render(scene, camera);
+    var src = renderer.domElement;
+    var maxW = 1600;
+    var scale = Math.min(1, maxW / src.width);
+    var out = document.createElement("canvas");
+    out.width = Math.max(1, Math.round(src.width * scale));
+    out.height = Math.max(1, Math.round(src.height * scale));
+    var g = out.getContext("2d");
+    g.drawImage(src, 0, 0, out.width, out.height);
+    var logo = document.querySelector("#mq-colouriser .logo");
+    function stamp() {
+    var pad = Math.max(8, Math.round(out.width * 0.012));
+    var lh = Math.max(22, Math.round(out.height * 0.05));
+    var lw = (logo && logo.naturalWidth) ? Math.round(lh * (logo.naturalWidth / logo.naturalHeight)) : 0;
+    var label = "MQ Surfacing mqsurfacing.com";
+    g.font = Math.max(13, Math.round(lh * 0.38)) + "px Segoe UI, Helvetica, Arial, sans-serif";
+    var textW = Math.ceil(g.measureText(label).width);
+    var chipW = pad + (lw ? lw + pad : 0) + textW + pad;
+    var chipH = lh + pad * 2;
+    var x = pad;
+    var y = out.height - chipH - pad;
+    g.fillStyle = "rgba(20,94,157,0.94)";
+    g.fillRect(x, y, chipW, chipH);
+    var textX = x + pad;
+    if (lw) {
+      g.drawImage(logo, x + pad, y + Math.round((chipH - lh) / 2), lw, lh);
+      textX = x + pad + lw + pad;
+    }
+    g.fillStyle = "#ffffff";
+    g.textBaseline = "middle";
+    g.fillText(label, textX, y + chipH / 2);
+    var blob = canvasBlob(out);
+    if (saveUrl) URL.revokeObjectURL(saveUrl);
+    saveUrl = URL.createObjectURL(blob);
+    document.getElementById("shot").src = saveUrl;
+    var link = document.getElementById("save-file");
+    link.href = saveUrl;
+    var sink = document.getElementById("save-sink");
+    if (!sink) {
+      sink = document.createElement("iframe");
+      sink.id = "save-sink";
+      sink.name = "mq-save-sink";
+      sink.title = "";
+      sink.setAttribute("aria-hidden", "true");
+      sink.tabIndex = -1;
+      sink.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;border:0;visibility:hidden";
+      document.body.appendChild(sink);
+    }
+    link.target = "mq-save-sink";
+    link.click();
+    document.getElementById("modal").hidden = false;
+    }
+    if (!logo || (logo.complete && logo.naturalWidth)) stamp();
+    else {
+      logo.addEventListener("load", stamp, { once: true });
+      logo.addEventListener("error", stamp, { once: true });
+    }
+  });
+  document.getElementById("modal-close").addEventListener("click", function () {
+    document.getElementById("modal").hidden = true;
+  });
+
+  function resize() {
+    var w = view.clientWidth || 640;
+    var h = view.clientHeight || 480;
+    var small = Math.min(w, h) < 520;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.6));
+    camera.aspect = w / Math.max(1, h);
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    sun.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024);
+  }
+
+  var last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    var zoneMats = [outerMat, innerMat, kitchenMat, keyMat, goalMat].concat(SPORT_IDS.map(function (id) { return lineMats[id]; }));
+    zoneMats.forEach(function (m) {
+      if (!m.userData.to) return;
+      m.userData.tw = Math.min(1, (m.userData.tw || 0) + dt / 0.35);
+      var e = m.userData.tw * m.userData.tw * (3 - 2 * m.userData.tw);
+      m.color.copy(m.userData.from).lerp(m.userData.to, e);
+      if (m.userData.tw >= 1) m.userData.to = null;
+    });
+    var pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
+    var flashId = state.hoverZone || state.zone;
+    var activeMat = flashId === "inner" ? innerMat : flashId === "outer" ? outerMat : flashId === "keys" ? keyMat : flashId === "kitchen" ? kitchenMat : flashId === "goals" ? goalMat : (String(flashId).indexOf("line:") === 0 ? lineMats[flashId.slice(5)] : null);
+    zoneMats.forEach(function (m) {
+      if (m === activeMat) {
+        m.emissive.copy(m.color);
+        m.emissiveIntensity = state.hoverZone ? 0.28 + pulse * 0.2 : 0.08 + pulse * 0.16;
+      } else {
+        m.emissive.setHex(0x000000);
+        m.emissiveIntensity = 0;
+      }
+    });
+    comboHeads.forEach(function (item) {
+      var target = state.towerMode === "netball" ? item.netballRot : item.basketRot;
+      if (reduceMotion) {
+        item.head.rotation.y = target;
+      } else {
+        item.head.rotation.y += (target - item.head.rotation.y) * (1 - Math.exp(-dt * 2.6));
+      }
+    });
+    if (camAnim) {
+      var t = Math.min(1, (now - camAnim.t0) / camAnim.dur);
+      var e2 = t * t * (3 - 2 * t);
+      camera.position.lerpVectors(camAnim.from, camAnim.to, e2);
+      controls.target.lerpVectors(camAnim.fromT, camAnim.toT, e2);
+      if (t >= 1) camAnim = null;
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  function hex6(hex) {
+    return String(hex || "888888").replace("#", "").slice(0, 6).toUpperCase();
+  }
+  function surroundBits() {
+    var s = state.surround;
+    return (s.fence ? 1 : 0) + (s.low ? 2 : 0) + (s.lights === 4 ? 4 : 0) + (s.lights === 6 ? 8 : 0) + (s.benches ? 16 : 0) + (s.grass ? 32 : 0);
+  }
+  function cameraPack() {
+    var p = camera.position;
+    var d = Math.max(0.1, Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z));
+    var phi = Math.acos(Math.max(-1, Math.min(1, p.y / d)));
+    var theta = Math.atan2(p.x, p.z);
+    return Math.round(theta * 100) + "." + Math.round(phi * 100) + "." + Math.round(d * 10);
+  }
+  function designCode() {
+    var c = state.colours;
+    var sports = SPORT_IDS.map(function (id) { return state.sports[id] ? "1" : "0"; }).join("");
+    var equip = SPORT_IDS.map(function (id) { return state.equip[id] ? "1" : "0"; }).join("");
+    var colours = hex6(c.inner) + hex6(c.outer) + SPORT_IDS.map(function (id) { return hex6(c.lines[id]); }).join("") + hex6(c.kitchen) + hex6(c.keys) + hex6(c.goals);
+    var links = (state.linkKitchen ? "1" : "0") + (state.linkKeys ? "1" : "0") + (state.linkGoals ? "1" : "0");
+    return ["1", state.brand === "greenset" ? "g" : "m", sports, equip, state.pbLayout === "two" ? "2" : "1", state.towerMode === "netball" ? "n" : "b", colours, links, String(surroundBits()), cameraPack()].join(".");
+  }
+  function shareLink() {
+    var base = String(SHARE_BASE_URL || "").replace(/\/$/, "");
+    return base + "#design=" + designCode();
+  }
+  function shareText() {
+    var code = designCode();
+    return shareLink() + "\n\n" + code + "\n\nOpen the link, then paste this code into \"Paste a design code\" in the studio.";
+  }
+  function tokenFromText(text) {
+    text = String(text || "").trim();
+    var mark = text.toLowerCase().indexOf("#design=");
+    if (mark >= 0) text = text.slice(mark + "#design=".length);
+    else {
+      var found = text.match(/design=([^&\s#]+)/i);
+      if (found) text = found[1];
+    }
+    text = text.split(/[\s&#]/)[0];
+    try { text = decodeURIComponent(text); } catch (err) {}
+    return /^1\.[mg]\./.test(text) ? text : "";
+  }
+  function readDesignToken() {
+    try {
+      var q = new URLSearchParams(location.search).get("design");
+      if (q) return q;
+    } catch (err) {}
+    var hash = location.hash || "";
+    if (hash.indexOf("design=") >= 0) return decodeURIComponent(hash.split("design=")[1].split("&")[0]);
+    if (/^#1\.[mg]\./.test(hash)) return hash.slice(1);
+    return "";
+  }
+  function setMatNow(mat, hex) {
+    mat.color.copy(srgb(hex));
+    mat.userData.to = null;
+  }
+  function syncModeButtons() {
+    document.querySelectorAll(".brand button").forEach(function (b) {
+      var on = b.getAttribute("data-brand") === state.brand;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll("#pb-layout button").forEach(function (b) {
+      var on = b.getAttribute("data-pb") === state.pbLayout;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll("#combo button").forEach(function (b) {
+      var on = b.getAttribute("data-tower") === state.towerMode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll("#surround-menu input").forEach(function (input) {
+      var key = input.getAttribute("data-surr");
+      if (key === "lights4") input.checked = state.surround.lights === 4;
+      else if (key === "lights6") input.checked = state.surround.lights === 6;
+      else input.checked = !!state.surround[key];
+    });
+    var n = [state.surround.fence, state.surround.low, state.surround.lights, state.surround.benches, state.surround.grass].filter(Boolean).length;
+    document.getElementById("surround-toggle").textContent = n ? "Surroundings · " + n : "Surroundings";
+  }
+  function applyDesign(token) {
+    var parts = String(token || "").split(".");
+    if (parts.length < 11 || parts[0] !== "1") return false;
+    if (parts[6].length !== 54 || !/^[0-9A-F]+$/i.test(parts[6])) return false;
+    state.brand = parts[1] === "g" ? "greenset" : "mapei";
+    SPORT_IDS.forEach(function (id, i) {
+      state.sports[id] = parts[2].charAt(i) === "1";
+      state.equip[id] = parts[3].charAt(i) === "1";
+    });
+    state.pbLayout = parts[4] === "2" ? "two" : "one";
+    state.towerMode = parts[5] === "n" ? "netball" : "basketball";
+    var raw = parts[6].toUpperCase();
+    function col(i) { return "#" + raw.substr(i * 6, 6); }
+    state.colours.inner = col(0);
+    state.colours.outer = col(1);
+    SPORT_IDS.forEach(function (id, i) { state.colours.lines[id] = col(2 + i); });
+    state.colours.kitchen = col(6);
+    state.colours.keys = col(7);
+    state.colours.goals = col(8);
+    state.linkKitchen = parts[7].charAt(0) !== "0";
+    state.linkKeys = parts[7].charAt(1) !== "0";
+    state.linkGoals = parts[7].charAt(2) !== "0";
+    var bits = parseInt(parts[8], 10) || 0;
+    state.surround.fence = !!(bits & 1);
+    state.surround.low = !!(bits & 2);
+    state.surround.lights = (bits & 8) ? 6 : (bits & 4) ? 4 : 0;
+    state.surround.benches = !!(bits & 16);
+    state.surround.grass = !!(bits & 32);
+    setMatNow(innerMat, state.colours.inner);
+    setMatNow(outerMat, state.colours.outer);
+    setMatNow(kitchenMat, state.colours.kitchen);
+    setMatNow(keyMat, state.colours.keys);
+    setMatNow(goalMat, state.colours.goals);
+    SPORT_IDS.forEach(function (id) { setMatNow(lineMats[id], state.colours.lines[id]); });
+    syncModeButtons();
+    renderSports();
+    renderEquip();
+    renderPickers();
+    layout();
+    var theta = Number(parts[9]) / 100;
+    var phi = Number(parts[10]) / 100;
+    var dist = Number(parts[11]) / 10;
+    camAnim = null;
+    if (isFinite(theta) && isFinite(phi) && dist > 1) {
+      camera.position.set(Math.sin(phi) * Math.sin(theta) * dist, Math.cos(phi) * dist, Math.sin(phi) * Math.cos(theta) * dist);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    }
+    return true;
+  }
+  function fillShare() {
+    document.getElementById("share-out").value = shareText();
+  }
+  function copyShare() {
+    var text = shareText();
+    var box = document.getElementById("share-out");
+    box.value = text;
+    document.getElementById("share-modal").hidden = false;
+    var msg = document.getElementById("share-msg");
+    function selectBox() {
+      box.focus();
+      box.select();
+      msg.textContent = "Select the text and copy it.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        msg.textContent = "Copied.";
+      }, selectBox);
+    } else selectBox();
+  }
+
+  document.getElementById("btn-share").addEventListener("click", copyShare);
+  document.getElementById("share-close").addEventListener("click", function () {
+    document.getElementById("share-modal").hidden = true;
+  });
+  document.getElementById("share-copy").addEventListener("click", copyShare);
+  document.getElementById("share-load").addEventListener("click", function () {
+    var token = tokenFromText(document.getElementById("share-paste").value);
+    var msg = document.getElementById("share-msg");
+    if (!token || !applyDesign(token)) msg.textContent = "That code could not be read.";
+    else {
+      msg.textContent = "Design loaded.";
+      fillShare();
+    }
+  });
+  document.getElementById("surround-toggle").addEventListener("click", function () {
+    var menu = document.getElementById("surround-menu");
+    menu.hidden = !menu.hidden;
+    this.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+  });
+  document.getElementById("surround-menu").addEventListener("change", function (event) {
+    var input = event.target;
+    if (!input || input.type !== "checkbox") return;
+    var key = input.getAttribute("data-surr");
+    if (key === "lights4" || key === "lights6") {
+      state.surround.lights = input.checked ? (key === "lights6" ? 6 : 4) : 0;
+    } else state.surround[key] = input.checked;
+    syncModeButtons();
+    layout();
+  });
+  document.getElementById("surround-menu").addEventListener("click", function (event) {
+    var btn = event.target.closest("button");
+    if (!btn) return;
+    var key = btn.getAttribute("data-surr");
+    if (key === "none") state.surround = { fence: false, low: false, lights: 0, benches: false, grass: false };
+    else if (key === "school") {
+      state.surround.fence = true;
+      state.surround.grass = true;
+      state.surround.benches = true;
+    } else return;
+    syncModeButtons();
+    layout();
+  });
+
+  renderSports();
+  renderEquip();
+  renderPickers();
+  resize();
+  var openedFromLink = applyDesign(readDesignToken());
+  if (!openedFromLink) {
+    layout();
+    camera.position.copy(viewVector("default"));
+    controls.update();
+  }
+  window.addEventListener("resize", resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,805 @@
+<!--
+  Court Coating Process for MQ Surfacing.
+  Paste this whole file into a GoDaddy Websites + Marketing HTML section.
+  Set Forced Height to 760. Leave Center align off.
+  Edit PROCESS_COLOURS in the script to change the coat colours.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Court Coating Process · MQ Surfacing</title>
+<style>
+  html, body { margin: 0; background: #0e2438; }
+  #mq-process {
+    height: 100vh;
+    min-height: 680px;
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0e2438;
+  }
+  #mq-process * { box-sizing: border-box; }
+  #mq-process header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 8px 14px; background: #145E9D; flex: 0 0 auto; flex-wrap: wrap;
+  }
+  #mq-process .lockup { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #mq-process .logo { height: 34px; width: auto; display: block; flex: 0 0 auto; }
+  #mq-process .title { font-size: 16px; font-weight: 650; }
+  #mq-process .credit { font-size: 13px; }
+  #mq-process .credit a { color: #fff; }
+  #mq-process .paths { display: flex; gap: 6px; padding: 6px 14px; background: #0f3f73; flex: 0 0 auto; }
+  #mq-process .paths button {
+    font: inherit; color: #fff; cursor: pointer; background: transparent;
+    border: 1px solid rgba(255,255,255,0.45); border-radius: 999px; padding: 5px 10px; font-size: 13px;
+  }
+  #mq-process .paths button.on { background: #fff; color: #145E9D; border-color: #fff; font-weight: 700; }
+  #mq-process .view { flex: 1; position: relative; min-height: 280px; background: #b7cbe0; }
+  #mq-process canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #mq-process .overlay {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 28px 16px 12px;
+    background: linear-gradient(to top, rgba(8,22,38,0.92) 0%, rgba(8,22,38,0.72) 55%, rgba(8,22,38,0));
+  }
+  #mq-process .step { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.75); margin: 0; }
+  #mq-process h2 { margin: 2px 0 2px; font-size: 18px; font-weight: 650; }
+  #mq-process .subs { position: relative; min-height: 3.6em; margin: 0 0 8px; }
+  #mq-process .sub {
+    position: absolute; left: 0; right: 0; top: 0; margin: 0;
+    font-size: 13px; line-height: 1.35; color: rgba(255,255,255,0.9);
+    opacity: 0; pointer-events: none;
+  }
+  #mq-process input[type="range"] {
+    width: 100%; margin: 4px 0 6px; accent-color: #7eb6e6; height: 28px; cursor: pointer;
+  }
+  #mq-process .ticks { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  #mq-process .ticks button, #mq-process .row button {
+    font: inherit; color: #fff; cursor: pointer; touch-action: manipulation;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 999px; padding: 5px 8px; font-size: 12px;
+  }
+  #mq-process .ticks button.on { background: #fff; color: #145E9D; border-color: #fff; font-weight: 700; }
+  #mq-process .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  #mq-process .row button { border-radius: 8px; padding: 7px 12px; font-size: 13px; }
+  #mq-process .row button.primary { background: #fff; color: #145E9D; border-color: #fff; font-weight: 700; }
+  #mq-process .note { margin: 8px 0 0; font-size: 12px; color: rgba(255,255,255,0.72); }
+  #mq-process .err { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  #mq-process button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media (max-width: 700px) {
+    #mq-process .logo { height: 32px; }
+    #mq-process .title { font-size: 15px; }
+    #mq-process h2 { font-size: 16px; }
+    #mq-process .subs { min-height: 4.4em; }
+    #mq-process .sub { font-size: 12px; }
+    #mq-process .ticks button { padding: 4px 6px; }
+  }
+</style>
+</head>
+<body>
+<div id="mq-process">
+  <header>
+    <div class="lockup">
+      <img class="logo" alt="MQ Surfacing" width="165" height="96" src="data:image/png;base64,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">
+      <div class="title">Court Coating Process</div>
+    </div>
+    <div class="credit"><a href="https://mqsurfacing.com" target="_blank" rel="noopener">MQ Surfacing</a></div>
+  </header>
+  <div class="paths" role="group" aria-label="Coating path">
+    <button type="button" data-path="new" class="on" aria-pressed="true">New concrete</button>
+    <button type="button" data-path="resurface" aria-pressed="false">Resurfacing</button>
+  </div>
+  <div class="view" id="view">
+    <div class="overlay">
+      <p class="step" id="step">Step 1 of 7</p>
+      <h2 id="caption">Bare concrete</h2>
+      <div class="subs" id="subs"></div>
+      <input id="slider" type="range" min="0" max="1000" value="0" aria-label="Coating progress">
+      <div class="ticks" id="ticks"></div>
+      <div class="row">
+        <button type="button" id="play" class="primary">Play</button>
+        <button type="button" id="reset">Reset view</button>
+        <button type="button" id="top">Top-down</button>
+      </div>
+      <p class="note">Colours are approximate screen representations. Each coat spreads with the slider — it does not pop on.</p>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* EDIT PROCESS COLOURS — approximate screen values, #RRGGBB. */
+  var PROCESS_COLOURS = {
+    sealer: "#F7F4EE",
+    base: "#F3F1EC",
+    inner: "#257527",
+    outer: "#914620",
+    lines: "#F4F6F8"
+  };
+
+  var PLAY_L = 23.77, PLAY_W = 10.97, RUN_BACK = 6.4, RUN_SIDE = 3.66;
+  var SLAB_L = PLAY_L + RUN_BACK * 2;
+  var SLAB_W = PLAY_W + RUN_SIDE * 2;
+
+  var NEW_STAGES = [
+    ["Bare concrete", "The slab is cleaned, acid etched and pressure washed so the coatings can bond."],
+    ["Concrete sealer coat", "A penetrating sealer soaks into the concrete, binds the surface and gives the acrylic layers something to grip."],
+    ["Base coat (white)", "A filled acrylic base coat levels minor surface texture and builds a uniform base for the colour."],
+    ["2x inner colour coats", "Two coats of textured acrylic colour on the playing area give the finished colour, grip and ball response."],
+    ["2x outer colour coats", "Two coats on the run-off are applied in a contrasting colour."],
+    ["White line marking", "Lines are taped out to the official dimensions and painted with line paint."],
+    ["Post installation / ready for play", "Posts, net and centre strap and pin are installed. The court is ready to play once the coatings have cured."]
+  ];
+  var RESURFACE_STAGES = [
+    ["Worn court", "The old acrylic is faded, dirty and cracked, with a few spots where the coating has flaked back to bare concrete."],
+    ["V out the cracks", "Cracks are opened into a V with a hand grinder so the filler can key in."],
+    ["Fill the cracks", "Cracks are filled with a sand and cement mix, with a cement modifier blended in for strength and flexibility."],
+    ["Seal exposed concrete", "Small patches of bare concrete are spot-sealed so the new coatings bond evenly."],
+    ["Pressure clean", "The whole surface is pressure cleaned to remove dirt, mould and loose material."],
+    ["Base coat (white)", "A filled acrylic base coat levels minor surface texture and builds a uniform base for the colour."],
+    ["2x inner colour coats", "Two coats of textured acrylic colour on the playing area give the finished colour, grip and ball response."],
+    ["2x outer colour coats", "Two coats on the run-off are applied in a contrasting colour."],
+    ["White line marking", "Lines are taped out to the official dimensions and painted with line paint."],
+    ["Post installation / ready for play", "Posts, net and centre strap and pin are installed. The court is ready to play once the coatings have cured."]
+  ];
+  var path = "new";
+  function stages() { return path === "resurface" ? RESURFACE_STAGES : NEW_STAGES; }
+
+  var root = document.getElementById("mq-process");
+  var view = document.getElementById("view");
+  if (!window.THREE || !THREE.OrbitControls) {
+    view.insertAdjacentHTML("afterbegin", '<div class="err">The 3D view could not load its graphics library. Check that jsDelivr is allowed, or use the hosted iframe embed.</div>');
+    return;
+  }
+
+  function srgb(hex) { return new THREE.Color(hex).convertSRGBToLinear(); }
+
+  var sky = new THREE.Color(0xb7cbe0).convertSRGBToLinear();
+  var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false, powerPreference: "high-performance" });
+  renderer.setClearColor(sky, 1);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
+  view.insertBefore(renderer.domElement, view.firstChild);
+
+  var scene = new THREE.Scene();
+  scene.background = sky;
+  scene.fog = new THREE.Fog(sky.clone(), 90, 180);
+  var camera = new THREE.PerspectiveCamera(38, 1, 0.08, 400);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI / 2 - 0.04;
+  controls.minPolarAngle = 0.05;
+  controls.rotateSpeed = 0.75;
+  controls.zoomSpeed = 0.85;
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  controls.target.set(0, 0, 0);
+  controls.minDistance = 12;
+  controls.maxDistance = 90;
+
+  scene.add(new THREE.HemisphereLight(0xe7f0f8, 0x8d867c, 0.42));
+  var sun = new THREE.DirectionalLight(0xfff5e8, 0.85);
+  sun.position.set(18, 32, 14);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.bias = -0.00035;
+  sun.shadow.normalBias = 0.035;
+  var shadow = 28;
+  sun.shadow.camera.left = sun.shadow.camera.bottom = -shadow;
+  sun.shadow.camera.right = sun.shadow.camera.top = shadow;
+  sun.shadow.camera.near = 2;
+  sun.shadow.camera.far = 90;
+  scene.add(sun);
+  scene.add(sun.target);
+  var fill = new THREE.DirectionalLight(0xd5e4f2, 0.16);
+  fill.position.set(-16, 12, -10);
+  scene.add(fill);
+
+  var UNIT = new THREE.BoxGeometry(1, 1, 1);
+  var CYL = new THREE.CylinderGeometry(1, 1, 1, 14, 1);
+
+  function concreteTexture() {
+    var c = document.createElement("canvas");
+    c.width = c.height = 512;
+    var g = c.getContext("2d");
+    g.fillStyle = "#b7b0a6";
+    g.fillRect(0, 0, 512, 512);
+    for (var i = 0; i < 7000; i++) {
+      var v = 120 + Math.random() * 90;
+      g.fillStyle = "rgba(" + (v | 0) + "," + ((v - 6) | 0) + "," + ((v - 12) | 0) + "," + (0.15 + Math.random() * 0.35) + ")";
+      var s = Math.random() * 4 + 1;
+      g.fillRect(Math.random() * 512, Math.random() * 512, s, s * (0.4 + Math.random()));
+    }
+    g.strokeStyle = "rgba(90,84,76,0.18)";
+    g.lineWidth = 2;
+    for (var k = 0; k < 10; k++) {
+      g.beginPath();
+      var y0 = Math.random() * 512;
+      g.moveTo(0, y0);
+      g.lineTo(512, y0 + (Math.random() - 0.5) * 30);
+      g.stroke();
+    }
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(SLAB_W / 4, SLAB_L / 4);
+    t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 4;
+    return t;
+  }
+
+  function netTexture() {
+    var c = document.createElement("canvas");
+    c.width = 512; c.height = 256;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 512, 256);
+    g.strokeStyle = "rgba(248,248,248,0.95)";
+    g.lineWidth = 2;
+    for (var x = 0; x <= 512; x += 16) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x, 256); g.stroke(); }
+    for (var y = 18; y <= 256; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+    g.fillStyle = "#f7f7f7";
+    g.fillRect(0, 0, 512, 16);
+    var t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  function contactTexture() {
+    var c = document.createElement("canvas");
+    c.width = c.height = 256;
+    var g = c.getContext("2d");
+    var grd = g.createRadialGradient(128, 128, 30, 128, 128, 120);
+    grd.addColorStop(0, "rgba(40,36,32,0.35)");
+    grd.addColorStop(0.72, "rgba(40,36,32,0.14)");
+    grd.addColorStop(1, "rgba(40,36,32,0)");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c);
+    return t;
+  }
+
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), new THREE.MeshStandardMaterial({ color: srgb("#b7b2a8"), roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.22;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  var contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: contactTexture(), transparent: true, depthWrite: false }));
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.y = -0.216;
+  contact.scale.set(SLAB_W * 1.35, SLAB_L * 1.35, 1);
+  scene.add(contact);
+
+  function clipMat(params) {
+    var plane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), -SLAB_W);
+    params.clippingPlanes = [plane];
+    var Mat = params.physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
+    delete params.physical;
+    var mat = new Mat(params);
+    mat.userData.plane = plane;
+    return mat;
+  }
+
+  function mixHex(from, to, amount) {
+    function channel(hex, index) { return parseInt(hex.substr(1 + index * 2, 2), 16); }
+    function byte(n) { var s = Math.round(n).toString(16); return (s.length < 2 ? "0" : "") + s; }
+    var r = channel(from, 0) * (1 - amount) + channel(to, 0) * amount;
+    var g = channel(from, 1) * (1 - amount) + channel(to, 1) * amount;
+    var b = channel(from, 2) * (1 - amount) + channel(to, 2) * amount;
+    return "#" + byte(r) + byte(g) + byte(b);
+  }
+
+  var slabMat = new THREE.MeshStandardMaterial({ map: concreteTexture(), roughness: 0.96, metalness: 0 });
+  var sealerMat = clipMat({
+    physical: true,
+    color: srgb(PROCESS_COLOURS.sealer),
+    roughness: 0.05,
+    clearcoat: 1,
+    clearcoatRoughness: 0.12,
+    transparent: true,
+    opacity: 0.48,
+    depthWrite: false
+  });
+  var baseMat = clipMat({ color: srgb(PROCESS_COLOURS.base), roughness: 0.72, metalness: 0 });
+  var innerFirstMat = clipMat({ color: srgb(mixHex(PROCESS_COLOURS.base, PROCESS_COLOURS.inner, 0.42)), roughness: 0.8, metalness: 0 });
+  var innerSecondMat = clipMat({ color: srgb(PROCESS_COLOURS.inner), roughness: 0.8, metalness: 0 });
+  var outerFirstMat = clipMat({ color: srgb(mixHex(PROCESS_COLOURS.base, PROCESS_COLOURS.outer, 0.42)), roughness: 0.8, metalness: 0 });
+  var outerSecondMat = clipMat({ color: srgb(PROCESS_COLOURS.outer), roughness: 0.8, metalness: 0 });
+  var lineMat = new THREE.MeshStandardMaterial({ color: srgb(PROCESS_COLOURS.lines), roughness: 0.48 });
+  lineMat.polygonOffset = true;
+  lineMat.polygonOffsetFactor = -2;
+  lineMat.polygonOffsetUnits = -2;
+  var postMat = new THREE.MeshStandardMaterial({ color: srgb("#1c2422"), roughness: 0.55, metalness: 0.15 });
+  var strapMat = new THREE.MeshStandardMaterial({ color: srgb("#f7f7f5"), roughness: 0.5 });
+  var netMat = new THREE.MeshStandardMaterial({
+    map: netTexture(), transparent: true, alphaTest: 0.4, roughness: 0.65, side: THREE.DoubleSide
+  });
+
+  var slab = new THREE.Mesh(new THREE.BoxGeometry(SLAB_W, 0.22, SLAB_L), slabMat);
+  slab.position.y = -0.11;
+  slab.castShadow = true;
+  slab.receiveShadow = true;
+  scene.add(slab);
+
+  function coatPlane(w, h, y, mat) {
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = y;
+    m.receiveShadow = true;
+    scene.add(m);
+    return m;
+  }
+  coatPlane(SLAB_W, SLAB_L, 0.003, sealerMat);
+  coatPlane(SLAB_W, SLAB_L, 0.012, baseMat);
+  coatPlane(PLAY_W, PLAY_L, 0.015, innerFirstMat);
+  coatPlane(PLAY_W, PLAY_L, 0.018, innerSecondMat);
+
+  function addStrips(mat, y) {
+    function strip(w, h, x, z) {
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, y, z);
+      m.receiveShadow = true;
+      scene.add(m);
+    }
+    var sideW = (SLAB_W - PLAY_W) / 2;
+    var endD = (SLAB_L - PLAY_L) / 2;
+    strip(sideW, SLAB_L, -SLAB_W / 2 + sideW / 2, 0);
+    strip(sideW, SLAB_L, SLAB_W / 2 - sideW / 2, 0);
+    strip(PLAY_W, endD, 0, SLAB_L / 2 - endD / 2);
+    strip(PLAY_W, endD, 0, -SLAB_L / 2 + endD / 2);
+  }
+  addStrips(outerFirstMat, 0.021);
+  addStrips(outerSecondMat, 0.024);
+
+  function tennisSegs() {
+    var hl = PLAY_L / 2, dw = PLAY_W / 2, sw = 8.23 / 2, service = 6.4;
+    return [
+      [-dw, hl, dw, hl], [dw, -hl, -dw, -hl],
+      [-dw, -hl, -dw, hl], [dw, -hl, dw, hl],
+      [-sw, -hl, -sw, hl], [sw, -hl, sw, hl],
+      [-sw, service, sw, service], [-sw, -service, sw, -service],
+      [0, -service, 0, service],
+      [0, hl, 0, hl - 0.1], [0, -hl, 0, -hl + 0.1]
+    ];
+  }
+
+  var lineItems = [];
+  var lineTotal = 0;
+  tennisSegs().forEach(function (s) {
+    var dx = s[2] - s[0], dz = s[3] - s[1];
+    var len = Math.hypot(dx, dz);
+    var mesh = new THREE.Mesh(UNIT, lineMat);
+    mesh.visible = false;
+    mesh.rotation.y = Math.atan2(dx, dz);
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    lineItems.push({ mesh: mesh, x1: s[0], z1: s[1], x2: s[2], z2: s[3], len: len, dx: dx, dz: dz });
+    lineTotal += len;
+  });
+
+  function makeNet(span, hEdge, hMid) {
+    var sx = 22, positions = [], uvs = [], index = [];
+    for (var i = 0; i <= sx; i++) {
+      var t = i / sx;
+      var x = (t - 0.5) * span;
+      var edge = Math.abs(t - 0.5) * 2;
+      var h = hMid + (hEdge - hMid) * Math.pow(edge, 1.55);
+      positions.push(x, 0.02, 0, x, h, 0);
+      uvs.push(t, 0, t, 1);
+    }
+    for (var j = 0; j < sx; j++) {
+      var a = j * 2;
+      index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(index);
+    geo.computeVertexNormals();
+    return new THREE.Mesh(geo, netMat);
+  }
+
+  var equip = new THREE.Group();
+  scene.add(equip);
+  var postX = PLAY_W / 2 + 0.914;
+  var hEdge = 1.07, hMid = 0.914;
+  [-1, 1].forEach(function (side) {
+    var p = new THREE.Mesh(CYL, postMat);
+    p.scale.set(0.055, hEdge, 0.055);
+    p.position.set(side * postX, hEdge / 2, 0);
+    p.castShadow = true;
+    var cap = new THREE.Mesh(UNIT, postMat);
+    cap.scale.set(0.14, 0.03, 0.14);
+    cap.position.set(side * postX, hEdge + 0.015, 0);
+    equip.add(p, cap);
+  });
+  equip.add(makeNet(postX * 2, hEdge, hMid));
+  var strap = new THREE.Mesh(UNIT, strapMat);
+  strap.scale.set(0.05, hMid, 0.012);
+  strap.position.set(0, hMid / 2 + 0.01, 0.012);
+  var pin = new THREE.Mesh(CYL, strapMat);
+  pin.scale.set(0.018, 0.07, 0.018);
+  pin.position.set(0, 0.035, 0.02);
+  equip.add(strap, pin);
+  equip.scale.y = 0.001;
+  equip.visible = false;
+
+  var blade = new THREE.Group();
+  var bladeBody = new THREE.Mesh(UNIT, new THREE.MeshStandardMaterial({ color: srgb("#f4f7fb"), roughness: 0.35, transparent: true, opacity: 0.92 }));
+  bladeBody.scale.set(0.18, 0.05, SLAB_L * 1.02);
+  var bladeEdge = new THREE.Mesh(UNIT, new THREE.MeshStandardMaterial({ color: srgb("#243140"), roughness: 0.6 }));
+  bladeEdge.scale.set(0.035, 0.07, SLAB_L * 1.02);
+  bladeEdge.position.x = 0.09;
+  blade.add(bladeBody, bladeEdge);
+  blade.position.y = 0.045;
+  blade.visible = false;
+  scene.add(blade);
+
+  var DIRTY_INNER = "#6d7358";
+  var CLEAN_INNER = "#7d9468";
+  var DIRTY_OUTER = "#8a6a58";
+  var CLEAN_OUTER = "#a07c68";
+  var wornInnerMat = new THREE.MeshStandardMaterial({ color: srgb(DIRTY_INNER), roughness: 0.92 });
+  var wornOuterMat = new THREE.MeshStandardMaterial({ color: srgb(DIRTY_OUTER), roughness: 0.94 });
+  var oldLineMat = new THREE.MeshStandardMaterial({ color: srgb("#c2bba8"), roughness: 0.8, transparent: true, opacity: 0.72 });
+  var crackMat = new THREE.MeshStandardMaterial({ color: srgb("#3a342c"), roughness: 1 });
+  var fillMat = new THREE.MeshStandardMaterial({ color: srgb("#c2bbb2"), roughness: 0.86 });
+  var faintInnerMat = new THREE.MeshStandardMaterial({ color: srgb("#9a948c"), roughness: 1, transparent: true, opacity: 0 });
+  var faintOuterMat = new THREE.MeshStandardMaterial({ color: srgb("#9a948c"), roughness: 1, transparent: true, opacity: 0 });
+  var bareMat = new THREE.MeshStandardMaterial({ color: srgb("#b7b0a6"), roughness: 0.96 });
+  var sealMat = new THREE.MeshStandardMaterial({ color: srgb("#5e5954"), roughness: 0.55, transparent: true, opacity: 0 });
+  function grimeTexture() {
+    var c = document.createElement("canvas");
+    c.width = c.height = 128;
+    var g = c.getContext("2d");
+    for (var i = 0; i < 70; i++) {
+      g.fillStyle = "rgba(70,58,36," + (0.18 + Math.random() * 0.4) + ")";
+      g.beginPath();
+      g.ellipse(Math.random() * 128, Math.random() * 128, 6 + Math.random() * 18, 3 + Math.random() * 8, Math.random() * 3, 0, 6.3);
+      g.fill();
+    }
+    for (var j = 0; j < 24; j++) {
+      g.fillStyle = "rgba(46,72,42,0.28)";
+      g.beginPath();
+      g.arc(Math.random() * 128, Math.random() * 128, 1.5 + Math.random() * 4, 0, 6.3);
+      g.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 5);
+    return tex;
+  }
+  var grimeMat = new THREE.MeshStandardMaterial({ map: grimeTexture(), transparent: true, opacity: 0.62, depthWrite: false, roughness: 1 });
+  var resurface = new THREE.Group();
+  resurface.visible = false;
+  scene.add(resurface);
+  function coatOn(group, w, h, x, z, y, mat) {
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, y, z);
+    group.add(m);
+    return m;
+  }
+  coatOn(resurface, SLAB_W, SLAB_L, 0, 0, 0.003, wornOuterMat);
+  coatOn(resurface, PLAY_W, PLAY_L, 0, 0, 0.0042, wornInnerMat);
+  var oldLines = [];
+  tennisSegs().forEach(function (s) {
+    var dx = s[2] - s[0], dz = s[3] - s[1], len = Math.hypot(dx, dz);
+    var mesh = new THREE.Mesh(UNIT, oldLineMat);
+    mesh.rotation.y = Math.atan2(dx, dz);
+    mesh.scale.set(0.045, 0.004, len);
+    mesh.position.set((s[0] + s[2]) / 2, 0.0046, (s[1] + s[3]) / 2);
+    resurface.add(mesh);
+    oldLines.push(mesh);
+  });
+  function addCrack(points, width, innerZone) {
+    var dark = [];
+    var fill = [];
+    var faint = [];
+    for (var i = 0; i < points.length - 1; i++) {
+      var a = points[i], b = points[i + 1];
+      var dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+      var rot = Math.atan2(dx, dz);
+      var x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
+      function seg(mat, y) {
+        var mesh = new THREE.Mesh(UNIT, mat);
+        mesh.rotation.y = rot;
+        mesh.position.set(x, y, z);
+        mesh.scale.set(width, 0.003, len);
+        mesh.userData.len = len;
+        mesh.userData.x = x;
+        mesh.userData.z = z;
+        mesh.userData.dx = dx;
+        mesh.userData.dz = dz;
+        resurface.add(mesh);
+        return mesh;
+      }
+      dark.push(seg(crackMat, 0.0082));
+      fill.push(seg(fillMat, 0.0088));
+      faint.push(seg(innerZone ? faintInnerMat : faintOuterMat, 0.0132));
+    }
+    return { dark: dark, fill: fill, faint: faint, inner: innerZone, width: width };
+  }
+  var cracks = [
+    addCrack([[-2.2, -8], [-1.1, -4.5], [0.6, -1.2], [-0.5, 2.2], [1.2, 5.4], [0.1, 9], [-0.9, 12.5]], 0.045, true),
+    addCrack([[6.4, -15], [4.6, -10], [3.1, -5.5], [2.2, -1], [3.8, 3.2], [5.6, 8], [7.1, 13]], 0.04, false),
+    addCrack([[-4.2, -3.2], [-3.1, -1.1], [-2.1, 0.8]], 0.016, true),
+    addCrack([[1.4, 6.2], [2.3, 7.6], [1.1, 8.8]], 0.014, true),
+    addCrack([[-6.6, 9.5], [-5.1, 11.6], [-4.2, 13.4]], 0.015, false)
+  ];
+  var spots = [[-3.4, -6.5, 0.38], [2.8, 3.2, 0.3], [-1.1, 9.6, 0.24], [7.3, -8.2, 0.32]];
+  var bareMeshes = [];
+  var sealMeshes = [];
+  spots.forEach(function (s) {
+    var bare = new THREE.Mesh(new THREE.CircleGeometry(s[2], 18), bareMat);
+    bare.rotation.x = -Math.PI / 2;
+    bare.position.set(s[0], 0.0074, s[1]);
+    var seal = new THREE.Mesh(new THREE.CircleGeometry(s[2] * 1.05, 18), sealMat);
+    seal.rotation.x = -Math.PI / 2;
+    seal.position.set(s[0], 0.0094, s[1]);
+    resurface.add(bare, seal);
+    bareMeshes.push(bare);
+    sealMeshes.push(seal);
+  });
+  coatOn(resurface, SLAB_W, SLAB_L, 0, 0, 0.007, grimeMat);
+
+  var span = Math.max(SLAB_L, SLAB_W);
+  function viewVector(mode) {
+    if (mode === "top") {
+      var rt = span * 1.2, ph = 0.2;
+      return new THREE.Vector3(0, Math.cos(ph) * rt, Math.sin(ph) * rt);
+    }
+    var r = span * 0.98, phi = 0.98, theta = 0.78;
+    return new THREE.Vector3(Math.sin(phi) * Math.sin(theta) * r, Math.cos(phi) * r, Math.sin(phi) * Math.cos(theta) * r);
+  }
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var camAnim = null;
+  function flyTo(pos) {
+    if (reduceMotion) {
+      camera.position.copy(pos);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      return;
+    }
+    camAnim = { from: camera.position.clone(), to: pos.clone(), fromT: controls.target.clone(), toT: new THREE.Vector3(), t0: performance.now(), dur: 680 };
+  }
+  renderer.domElement.addEventListener("pointerdown", function () { camAnim = null; });
+
+  var slider = document.getElementById("slider");
+  var playing = false;
+  var t = 0;
+
+  function setWipe(mat, p) {
+    var left = -SLAB_W / 2 - 0.4;
+    var right = SLAB_W / 2 + 0.4;
+    mat.userData.plane.constant = left + (right - left) * Math.max(0, Math.min(1, p));
+  }
+  function progress(stage) {
+    if (t >= stage) return 1;
+    if (t <= stage - 1) return 0;
+    return t - (stage - 1);
+  }
+  function passProgress(stage, pass) {
+    return Math.max(0, Math.min(1, (progress(stage) - pass * 0.5) / 0.5));
+  }
+
+  function applyProgress() {
+    var resurfacing = path === "resurface";
+    var baseStage = resurfacing ? 5 : 2;
+    var innerStage = baseStage + 1;
+    var outerStage = baseStage + 2;
+    var lineStage = baseStage + 3;
+    var postStage = baseStage + 4;
+    setWipe(sealerMat, resurfacing ? 0 : progress(1));
+    setWipe(baseMat, progress(baseStage));
+    setWipe(innerFirstMat, passProgress(innerStage, 0));
+    setWipe(innerSecondMat, passProgress(innerStage, 1));
+    setWipe(outerFirstMat, passProgress(outerStage, 0));
+    setWipe(outerSecondMat, passProgress(outerStage, 1));
+    resurface.visible = resurfacing;
+    if (resurfacing) {
+      var vOut = progress(1);
+      var filled = progress(2);
+      var sealed = progress(3);
+      var cleaned = progress(4);
+      crackMat.color.copy(srgb(mixHex("#5a5148", "#2e2924", vOut)));
+      cracks.forEach(function (crack) {
+        var width = crack.width * (1 + vOut * 1.7);
+        crack.dark.forEach(function (mesh) { mesh.scale.x = Math.max(0.004, width * (1 - filled * 0.92)); });
+        crack.fill.forEach(function (mesh) {
+          mesh.scale.x = width * (0.35 + filled * 0.65);
+          mesh.scale.z = Math.max(0.001, mesh.userData.len * filled);
+          var k = (filled - 1) * 0.5;
+          mesh.position.x = mesh.userData.x + mesh.userData.dx * k;
+          mesh.position.z = mesh.userData.z + mesh.userData.dz * k;
+        });
+        crack.faint.forEach(function (mesh) { mesh.scale.x = 0.012; });
+      });
+      sealMat.opacity = sealed;
+      var baseP = progress(baseStage);
+      var innerP = passProgress(innerStage, 1);
+      var outerP = passProgress(outerStage, 1);
+      faintInnerMat.opacity = 0.4 * baseP * (1 - innerP);
+      faintOuterMat.opacity = 0.4 * baseP * (1 - outerP);
+      bareMeshes.forEach(function (mesh) { mesh.visible = baseP < 0.98; });
+      sealMeshes.forEach(function (mesh) { mesh.visible = baseP < 0.98; });
+      wornInnerMat.color.copy(srgb(mixHex(DIRTY_INNER, CLEAN_INNER, cleaned)));
+      wornOuterMat.color.copy(srgb(mixHex(DIRTY_OUTER, CLEAN_OUTER, cleaned)));
+      oldLineMat.opacity = 0.45 + cleaned * 0.35;
+      grimeMat.opacity = 0.62 * (1 - cleaned);
+      oldLines.forEach(function (mesh) { mesh.visible = baseP < 0.98; });
+    }
+
+    var drawn = lineTotal * progress(lineStage);
+    lineItems.forEach(function (item) {
+      var local = Math.max(0, Math.min(1, drawn / item.len));
+      drawn -= item.len;
+      item.mesh.visible = local > 0.01;
+      var p = local;
+      item.mesh.scale.set(0.05, 0.008, Math.max(0.001, item.len * p));
+      item.mesh.position.set(item.x1 + item.dx * p * 0.5, 0.028, item.z1 + item.dz * p * 0.5);
+    });
+
+    var ep = progress(postStage);
+    equip.visible = ep > 0.02;
+    equip.scale.y = Math.max(0.001, ep);
+
+    var active = null;
+    var coats = [
+      [sealerMat, resurfacing ? 0 : progress(1)],
+      [baseMat, progress(baseStage)],
+      [innerFirstMat, passProgress(innerStage, 0)],
+      [innerSecondMat, passProgress(innerStage, 1)],
+      [outerFirstMat, passProgress(outerStage, 0)],
+      [outerSecondMat, passProgress(outerStage, 1)]
+    ];
+    coats.forEach(function (pair, i) {
+      if (pair[1] > 0.02 && pair[1] < 0.98) active = { mat: pair[0], layer: i };
+    });
+    blade.visible = !!active;
+    if (active) {
+      var x = Math.max(-SLAB_W / 2, Math.min(SLAB_W / 2, active.mat.userData.plane.constant));
+      blade.position.x = x;
+      blade.position.y = 0.03 + active.layer * 0.003;
+    } else if (resurfacing && cleaned > 0.02 && cleaned < 0.98) {
+      blade.visible = true;
+      blade.position.x = -SLAB_W / 2 + cleaned * SLAB_W;
+      blade.position.y = 0.04;
+    }
+
+    var list = stages();
+    var idx = Math.min(list.length - 1, Math.max(0, Math.ceil(t - 1e-6)));
+    document.getElementById("step").textContent = "Step " + (idx + 1) + " of " + list.length;
+    document.getElementById("caption").textContent = list[idx][0];
+    var subNodes = document.getElementById("subs").children;
+    for (var s = 0; s < list.length; s++) {
+      var fade = 0;
+      if (s === 0) {
+        fade = t <= 0 ? 1 : Math.max(0, 1 - t / 0.2);
+      } else {
+        var local = t - (s - 1);
+        if (local > 0 && local < 0.2) fade = local / 0.2;
+        else if (local >= 0.2 && (s === list.length - 1 || local <= 1)) fade = 1;
+        else if (local > 1 && local < 1.2) fade = (1.2 - local) / 0.2;
+      }
+      if (subNodes[s]) subNodes[s].style.opacity = fade.toFixed(3);
+    }
+    document.querySelectorAll("#ticks button").forEach(function (btn, i) {
+      btn.classList.toggle("on", i === idx);
+    });
+    var sliderVal = Math.round(t / (list.length - 1) * 1000);
+    if (document.activeElement !== slider) slider.value = String(sliderVal);
+  }
+
+  var subs = document.getElementById("subs");
+  var ticks = document.getElementById("ticks");
+  function rebuildPathUi() {
+    subs.innerHTML = "";
+    ticks.innerHTML = "";
+    stages().forEach(function (stage, i) {
+      var p = document.createElement("p");
+      p.className = "sub";
+      p.textContent = stage[1];
+      subs.appendChild(p);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = String(i + 1);
+      b.title = stage[0];
+      b.setAttribute("aria-label", stage[0]);
+      b.addEventListener("click", function () {
+        playing = false;
+        document.getElementById("play").textContent = "Play";
+        t = i;
+        applyProgress();
+      });
+      ticks.appendChild(b);
+    });
+  }
+  rebuildPathUi();
+
+  document.querySelectorAll(".paths button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var next = btn.getAttribute("data-path");
+      if (next === path) return;
+      path = next;
+      document.querySelectorAll(".paths button").forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      playing = false;
+      document.getElementById("play").textContent = "Play";
+      t = 0;
+      rebuildPathUi();
+      applyProgress();
+    });
+  });
+
+  slider.addEventListener("input", function () {
+    playing = false;
+    document.getElementById("play").textContent = "Play";
+    t = (Number(slider.value) / 1000) * (stages().length - 1);
+    applyProgress();
+  });
+
+  document.getElementById("play").addEventListener("click", function () {
+    if (t >= stages().length - 1 - 0.001) t = 0;
+    playing = !playing;
+    this.textContent = playing ? "Pause" : "Play";
+  });
+  document.getElementById("reset").addEventListener("click", function () { flyTo(viewVector("default")); });
+  document.getElementById("top").addEventListener("click", function () { flyTo(viewVector("top")); });
+
+  function resize() {
+    var w = view.clientWidth || 640;
+    var h = view.clientHeight || 480;
+    var small = Math.min(w, h) < 520;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.6));
+    camera.aspect = w / Math.max(1, h);
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+
+  var last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (playing) {
+      var speed = reduceMotion ? 2.4 : 0.32;
+      t += dt * speed;
+      if (t >= stages().length - 1) {
+        t = stages().length - 1;
+        playing = false;
+        document.getElementById("play").textContent = "Play";
+      }
+      applyProgress();
+    }
+    if (camAnim) {
+      var u = Math.min(1, (now - camAnim.t0) / camAnim.dur);
+      var e = u * u * (3 - 2 * u);
+      camera.position.lerpVectors(camAnim.from, camAnim.to, e);
+      controls.target.lerpVectors(camAnim.fromT, camAnim.toT, e);
+      if (u >= 1) camAnim = null;
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  resize();
+  applyProgress();
+  camera.position.copy(viewVector("default"));
+  controls.update();
+  window.addEventListener("resize", resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
